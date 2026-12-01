@@ -62,7 +62,7 @@
 }
 
 .qr-type-btn.active svg {
-  color: #C4B5FD;
+  color: var(--accent-primary);
 }
 
 .qr-content-form {
@@ -114,7 +114,7 @@
 }
 
 .studio-tab-btn.active svg {
-  color: #C4B5FD;
+  color: var(--accent-primary);
 }
 
 .customizer-pane {
@@ -216,7 +216,7 @@
 }
 
 .style-chip.active svg {
-  color: #C4B5FD;
+  color: var(--accent-primary);
 }
 
 /* Logo Dropzone */
@@ -1294,6 +1294,11 @@ kbd {
   background: #F1F5F9;
 }
 
+.preview-stage[data-stage-theme="light"]::before,
+.preview-stage[data-stage-theme="light"]::after {
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
 .preview-stage[data-stage-theme="checker"] {
   background-color: #0F131C;
   background-image:
@@ -1303,6 +1308,24 @@ kbd {
     linear-gradient(-45deg, transparent 75%, #1B2230 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+html.light .preview-stage[data-stage-theme="checker"] {
+  background-color: #E2E8F0;
+  background-image:
+    linear-gradient(45deg, #CBD5E1 25%, transparent 25%),
+    linear-gradient(-45deg, #CBD5E1 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #CBD5E1 75%),
+    linear-gradient(-45deg, transparent 75%, #CBD5E1 75%);
+}
+
+html.light .qr-canvas-frame {
+  background-image:
+    linear-gradient(45deg, #E2E8F0 25%, transparent 25%),
+    linear-gradient(-45deg, #E2E8F0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E2E8F0 75%),
+    linear-gradient(-45deg, transparent 75%, #E2E8F0 75%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 /* Page Banner Header for Designs / Templates / Settings / Help */

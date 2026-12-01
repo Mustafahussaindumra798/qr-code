@@ -1,11 +1,18 @@
 /* ==========================================================================
-   QR Code Studio Pro — Public Landing Page Styles
-   Inherits theme variables from ./style.css
+   QR Code Studio Pro — Minimalist SaaS Landing & Content Pages
+   Inherits theme variables from ./style.css (supports Dark & Light modes)
    ========================================================================== */
 
 .landing-body {
   background: var(--bg-app);
   color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-body > main {
+  flex: 1;
 }
 
 .landing-nav {
@@ -13,17 +20,17 @@
   top: 0;
   z-index: 50;
   height: 68px;
-  background: rgba(8, 11, 20, 0.85);
-  backdrop-filter: blur(14px);
+  background: rgba(8, 11, 20, 0.82);
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 html.light .landing-nav {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .landing-container {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -45,37 +52,56 @@ html.light .landing-nav {
   color: var(--text-secondary);
 }
 
-.landing-links a:hover {
+.landing-links a {
+  transition: color var(--transition-fast);
+}
+
+.landing-links a:hover,
+.landing-links a.active {
   color: var(--text-primary);
 }
 
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Hero Section */
 .landing-hero {
-  padding: 72px 0 56px;
+  padding: 84px 0 72px;
   background:
-    radial-gradient(circle at 20% 10%, rgba(149, 117, 255, 0.16), transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(54, 215, 234, 0.12), transparent 45%);
+    radial-gradient(circle at 18% 12%, rgba(149, 117, 255, 0.14), transparent 44%),
+    radial-gradient(circle at 84% 28%, rgba(54, 215, 234, 0.10), transparent 44%);
+}
+
+html.light .landing-hero {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(118, 86, 232, 0.08), transparent 44%),
+    radial-gradient(circle at 84% 28%, rgba(22, 166, 161, 0.07), transparent 44%);
 }
 
 .landing-hero-grid {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 40px;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 48px;
   align-items: center;
 }
 
 .landing-h1 {
-  margin: 12px 0 16px;
-  font-size: clamp(32px, 4.4vw, 48px);
-  line-height: 1.12;
+  margin: 14px 0 18px;
+  font-size: clamp(34px, 4.5vw, 52px);
+  line-height: 1.1;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .landing-lead {
-  margin: 0 0 24px;
-  font-size: 16px;
+  margin: 0 0 28px;
+  font-size: 16.5px;
+  line-height: 1.65;
   color: var(--text-secondary);
-  max-width: 520px;
+  max-width: 540px;
 }
 
 .landing-cta-row {
@@ -84,12 +110,37 @@ html.light .landing-nav {
   flex-wrap: wrap;
 }
 
+.hero-trust-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.hero-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-trust-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-secondary);
+}
+
+/* Mockup Card */
 .landing-mockup {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg), var(--inner-highlight);
-  padding: 20px;
+  padding: 22px;
 }
 
 .mockup-topbar {
@@ -119,31 +170,47 @@ html.light .landing-nav {
   justify-content: center;
   padding: 28px;
   border-radius: var(--radius-lg);
-  background: var(--bg-app);
+  background: var(--bg-input);
   border: 1px solid var(--border-subtle);
 }
 
+.mockup-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* Sections */
 .landing-section {
-  padding: 64px 0;
+  padding: 72px 0;
   border-top: 1px solid var(--border-subtle);
+}
+
+.landing-section-alt {
+  background: var(--bg-sidebar);
 }
 
 .section-center-head {
   text-align: center;
-  max-width: 620px;
-  margin: 0 auto 40px;
+  max-width: 640px;
+  margin: 0 auto 44px;
 }
 
 .section-center-head h2 {
-  margin: 0 0 8px;
-  font-size: 28px;
+  margin: 10px 0 10px;
+  font-size: clamp(24px, 3vw, 32px);
   font-weight: 700;
   letter-spacing: -0.025em;
 }
 
 .section-center-head p {
   margin: 0;
+  font-size: 15px;
   color: var(--text-secondary);
+  line-height: 1.6;
 }
 
 .landing-features-grid {
@@ -156,35 +223,273 @@ html.light .landing-nav {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 22px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.landing-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .landing-feature-card h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .landing-feature-card p {
   margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Workflow Steps */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.workflow-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workflow-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-primary-soft);
+  border: 1px solid rgba(149, 117, 255, 0.35);
+  color: var(--accent-primary);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Pricing & Licensing Grid */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.pricing-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pricing-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.pricing-card.featured {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--accent-primary-soft);
+}
+
+.pricing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pricing-amount {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.pricing-period {
   font-size: 13px;
   color: var(--text-secondary);
 }
 
+.pricing-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.pricing-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.pricing-list svg {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pricing-card .btn {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* Legal & About Prose Pages */
+.page-hero {
+  padding: 64px 0 44px;
+  border-bottom: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(149, 117, 255, 0.1), transparent 45%),
+    var(--bg-app);
+}
+
+.page-hero h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.page-hero p {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--text-secondary);
+  max-width: 680px;
+  line-height: 1.65;
+}
+
+.prose-container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.prose-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+}
+
+.prose-card h2 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.prose-card h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prose-card p,
+.prose-card li {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.prose-card ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Footer */
 .landing-footer {
-  padding: 32px 0;
+  padding: 48px 0 32px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-sidebar);
   color: var(--text-secondary);
   font-size: 13px;
 }
 
-@media (max-width: 900px) {
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-col h4 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-links a:hover {
+  color: var(--text-primary);
+}
+
+.footer-bottom {
+  padding-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cloudsurfai-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.cloudsurfai-credit strong {
+  color: var(--accent-primary);
+}
+
+@media (max-width: 960px) {
   .landing-hero-grid,
-  .landing-features-grid {
+  .landing-features-grid,
+  .workflow-grid,
+  .pricing-grid,
+  .pricing-grid-2,
+  .footer-grid {
     grid-template-columns: 1fr;
   }
 

@@ -3,435 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Code Studio Pro — Precision QR Design &amp; Export Suite</title>
-  <meta name="description" content="Create, customize, and export scannable high-resolution PNG and vector SVG QR codes with live preview, templates, and local design management." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>QR Code Studio Pro — Precision QR Design, SaaS &amp; White-Label Suite | CloudSurfai</title>
+  <meta name="description" content="Design print-ready URL, Wi-Fi, vCard, Email, SMS, and Text QR codes with custom gradients, logos, WCAG scannability checks, and 4K PNG / vector SVG exports. Built by CloudSurfai." />
+  <meta name="keywords" content="QR code generator, custom QR code maker, vector SVG QR code, Wi-Fi QR generator, vCard QR code, white-label QR SaaS, QR Code Studio Pro, CloudSurfai" />
+  <meta name="author" content="CloudSurfai" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <meta name="theme-color" content="#080B14" />
+  <link rel="canonical" href="./index.html" />
 
-  <!-- Google Fonts: Inter -->
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="QR Code Studio Pro — CloudSurfai" />
+  <meta property="og:title" content="QR Code Studio Pro — Precision QR Design &amp; Export Platform" />
+  <meta property="og:description" content="100% client-side QR studio with custom gradients, brand logos, live scannability safety, and up to 4096px PNG &amp; vector SVG exports. Available as Cloud SaaS &amp; White-Label Source." />
+  <meta property="og:url" content="./index.html" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QR Code Studio Pro — Precision QR Design Suite" />
+  <meta name="twitter:description" content="Create, customize, and export scannable high-resolution QR codes with zero backend overhead. Built by CloudSurfai." />
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <!-- Stylesheets -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/css/style.css" />
   <link rel="stylesheet" href="./assets/css/components.css" />
   <link rel="stylesheet" href="./assets/css/dashboard.css" />
-  <link rel="stylesheet" href="./assets/css/responsive.css" />
+  <link rel="stylesheet" href="./assets/css/landing.css" />
 
-  <!-- Client-side Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.8.4/lib/qr-code-styling.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Structured Data (JSON-LD) for Search Engines & AI Crawlers -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "QR Code Studio Pro",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web Browser",
+        "description": "A precision QR code design, customization, and export platform supporting 7 payload types, custom gradients, center logos, WCAG contrast checks, and 4K PNG / vector SVG exports.",
+        "creator": {
+          "@type": "Organization",
+          "name": "CloudSurfai"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does QR Code Studio Pro require a backend or paid API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. In Studio mode, all QR generation, styling, PNG/SVG exports, and design storage happen 100% locally in your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use QR Code Studio Pro as a Cloud SaaS or buy the full source code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can either use our upcoming CloudSurfai SaaS platform (with Free and Credit-based Pro plans) or acquire the complete white-label source code to launch your own SaaS."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
-<body>
-  <!-- Branded Loading Screen -->
-  <div class="app-preloader" id="app-preloader" aria-hidden="true">
-    <div class="preloader-logo">
-      <img src="./favicon.svg" alt="" width="30" height="30" />
-    </div>
-    <span class="preloader-text">QR STUDIO PRO</span>
-  </div>
-
-  <div class="app-shell" id="app-shell">
-    <!-- Mobile Sidebar Backdrop -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
-
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <div class="sidebar-header">
-        <a href="#dashboard" class="brand" data-route="dashboard">
-          <div class="brand-mark" aria-hidden="true">
-            <img src="./favicon.svg" alt="" width="28" height="28" />
-          </div>
-          <div class="brand-text">
-            <span class="brand-name">QR STUDIO</span>
-            <span class="brand-badge">PRO</span>
-          </div>
-        </a>
-        <button
-          type="button"
-          class="icon-btn sidebar-collapse-btn"
-          id="sidebar-collapse-btn"
-          aria-label="Toggle sidebar"
-          title="Collapse sidebar (Ctrl+B)"
-        >
-          <i data-lucide="panel-left-close"></i>
-        </button>
-      </div>
-
-      <nav class="sidebar-nav">
-        <div class="nav-section">
-          <span class="nav-section-label">Workspace</span>
-          <a href="#dashboard" class="nav-item active" data-route="dashboard">
-            <i data-lucide="layout-dashboard"></i>
-            <span class="nav-label">Dashboard</span>
-          </a>
-          <a href="#create" class="nav-item" data-route="create">
-            <i data-lucide="qr-code"></i>
-            <span class="nav-label">Create QR</span>
-          </a>
-          <a href="#designs" class="nav-item" data-route="designs">
-            <i data-lucide="folders"></i>
-            <span class="nav-label">My QR Designs</span>
-            <span class="nav-count" id="nav-designs-count">0</span>
-          </a>
-          <a href="#templates" class="nav-item" data-route="templates">
-            <i data-lucide="gallery-vertical"></i>
-            <span class="nav-label">QR Templates</span>
-          </a>
+<body class="landing-body">
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a href="./index.html" class="brand">
+        <div class="brand-mark"><img src="./favicon.svg" alt="QR Studio Pro Logo" width="28" height="28" /></div>
+        <div class="brand-text">
+          <span class="brand-name">QR STUDIO</span>
+          <span class="brand-badge">PRO</span>
         </div>
+      </a>
 
-        <div class="nav-section">
-          <span class="nav-section-label">Insights</span>
-          <a href="#analytics" class="nav-item" data-route="analytics">
-            <i data-lucide="bar-chart-3"></i>
-            <span class="nav-label">Analytics</span>
-          </a>
-          <a href="#activity" class="nav-item" data-route="activity">
-            <i data-lucide="activity"></i>
-            <span class="nav-label">Activity</span>
-          </a>
-        </div>
-
-        <div class="nav-section">
-          <span class="nav-section-label">Preferences</span>
-          <a href="#settings" class="nav-item" data-route="settings">
-            <i data-lucide="settings"></i>
-            <span class="nav-label">Settings</span>
-          </a>
-          <a href="#help" class="nav-item" data-route="help">
-            <i data-lucide="circle-help"></i>
-            <span class="nav-label">Help Center</span>
-          </a>
-          <a href="./landing.html" class="nav-item" target="_blank" rel="noopener">
-            <i data-lucide="sparkles"></i>
-            <span class="nav-label">Landing Page</span>
-          </a>
-        </div>
+      <nav class="landing-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#workflow">How It Works</a>
+        <a href="./pricing.html">SaaS &amp; Licensing</a>
+        <a href="./about.html">About Us</a>
+        <a href="#faq">FAQ</a>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="storage-pill sidebar-storage-wrap" id="sidebar-storage-pill" title="Browser LocalStorage usage">
-          <div class="storage-pill-header">
-            <span class="storage-pill-label">Local Workspace</span>
-            <span class="storage-pill-value" id="storage-usage-text">0 KB</span>
-          </div>
-          <div class="storage-bar">
-            <div class="storage-bar-fill" id="storage-bar-fill" style="width: 2%;"></div>
-          </div>
-        </div>
-
-        <button type="button" class="sidebar-user-card" data-route-jump="settings" title="Workspace Preferences">
-          <span class="avatar" aria-hidden="true">QS</span>
-          <span class="sidebar-user-meta">
-            <span class="sidebar-user-name">Studio Local</span>
-            <span class="sidebar-user-role">Pro Workspace</span>
-          </span>
-          <i data-lucide="sliders-horizontal" class="sidebar-user-chevron"></i>
+      <div class="landing-nav-actions">
+        <button type="button" class="icon-btn" id="landing-theme-btn" aria-label="Toggle light or dark theme" title="Toggle Theme">
+          <i data-lucide="sun"></i>
         </button>
+        <a href="./app.html#dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+        <a href="./app.html#create" class="btn btn-primary btn-sm">Launch Studio</a>
       </div>
-    </aside>
+    </div>
+  </header>
 
-    <!-- Main Area -->
-    <div class="app-main">
-      <!-- Top Navigation -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button
-            type="button"
-            class="icon-btn mobile-menu-btn"
-            id="mobile-menu-btn"
-            aria-label="Open navigation menu"
-          >
-            <i data-lucide="menu"></i>
-          </button>
-          <div class="page-heading">
-            <div class="breadcrumb-trail" aria-label="Breadcrumb">
-              <a href="#dashboard" data-route="dashboard">Home</a>
-              <span>/</span>
-              <span id="breadcrumb-current">Dashboard</span>
-            </div>
-            <h1 class="page-title" id="page-title">Dashboard</h1>
+  <main>
+    <!-- Hero -->
+    <section class="landing-hero">
+      <div class="landing-container landing-hero-grid">
+        <div>
+          <span class="badge badge-purple">100% Client-Side Studio &bull; SaaS &amp; White-Label Ready</span>
+          <h1 class="landing-h1">Design print-ready QR codes with studio precision.</h1>
+          <p class="landing-lead">
+            Create custom URL, Wi-Fi, vCard, Email, SMS, and Text QR codes with gradient geometry, brand logos, automated WCAG scannability checks, and crisp 4K PNG or vector SVG exports.
+          </p>
+          <div class="landing-cta-row">
+            <a href="./app.html#create" class="btn btn-primary">
+              <i data-lucide="qr-code"></i>
+              <span>Start Creating Free</span>
+            </a>
+            <a href="./pricing.html" class="btn btn-secondary">
+              <i data-lucide="layers"></i>
+              <span>SaaS &amp; Source Licensing</span>
+            </a>
+            <a href="./app.html#templates" class="btn btn-outline">
+              <i data-lucide="gallery-vertical"></i>
+              <span>Templates</span>
+            </a>
+          </div>
+
+          <div class="hero-trust-row">
+            <span class="hero-trust-item"><i data-lucide="shield-check"></i> Zero-Tracking Privacy</span>
+            <span class="hero-trust-item"><i data-lucide="zap"></i> Instant Vector SVG &amp; 4096px PNG</span>
+            <span class="hero-trust-item"><i data-lucide="sparkles"></i> Built by CloudSurfai</span>
           </div>
         </div>
 
-        <div class="topbar-center">
-          <div class="global-search" role="search">
-            <i data-lucide="search" class="search-icon"></i>
-            <input
-              type="search"
-              id="global-search-input"
-              class="search-input"
-              placeholder="Search saved designs or templates..."
-              aria-label="Search saved designs or templates"
-              autocomplete="off"
-            />
-            <kbd class="search-kbd">/</kbd>
-            <div class="search-dropdown hidden" id="global-search-dropdown" role="listbox"></div>
+        <div class="landing-mockup">
+          <div class="mockup-topbar">
+            <div class="mockup-dots"><span></span><span></span><span></span></div>
+            <span class="badge badge-cyan">Live Studio Preview</span>
+          </div>
+          <div class="mockup-stage" id="landing-hero-qr"></div>
+          <div class="mockup-footer-row">
+            <span class="badge badge-neutral">4x High-Res PNG &amp; Vector SVG</span>
+            <span class="scan-status-badge"><span class="status-dot"></span>Scan Ready &bull; ECC H</span>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="topbar-right">
-          <button
-            type="button"
-            class="icon-btn"
-            id="theme-toggle-btn"
-            aria-label="Toggle light or dark mode"
-            title="Toggle Light / Dark Mode"
-          >
-            <i data-lucide="sun" id="theme-toggle-icon"></i>
-          </button>
+    <!-- Core Features -->
+    <section class="landing-section" id="features">
+      <div class="landing-container">
+        <div class="section-center-head">
+          <span class="badge badge-cyan">Capabilities</span>
+          <h2>Everything you need in a modern QR studio</h2>
+          <p>Engineered for designers, agencies, and SaaS teams who demand crisp geometry, reliable scanning, and zero-friction exports.</p>
+        </div>
+        <div class="landing-features-grid">
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-pb"><i data-lucide="palette"></i></div>
+            <h3>Custom Colors &amp; Gradients</h3>
+            <p>Craft solid or linear/radial gradient QR codes with curated color presets, hex inputs, and optional transparent backgrounds.</p>
+          </article>
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-bc"><i data-lucide="grid-3x3"></i></div>
+            <h3>6 Module &amp; Eye Styles</h3>
+            <p>Mix Square, Dots, Rounded, Fluid, Classy, and Editorial patterns with custom outer eye frames and inner pupils.</p>
+          </article>
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-ec"><i data-lucide="shield-check"></i></div>
+            <h3>Smart Logo &amp; Scan Safety</h3>
+            <p>Upload PNG, JPG, or SVG logos with automatic Level H (30%) error correction, storage optimization, and WCAG contrast warnings.</p>
+          </article>
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-pp"><i data-lucide="file-check-2"></i></div>
+            <h3>7 Standards-Compliant Payloads</h3>
+            <p>Generate validated URL, Text, Email, Phone, SMS, vCard 3.0 contact cards, and Wi-Fi credentials with automatic escaping.</p>
+          </article>
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-op"><i data-lucide="folders"></i></div>
+            <h3>Local Library &amp; Analytics</h3>
+            <p>Save, search, sort, duplicate, and reopen QR designs in your browser with Chart.js workspace insights.</p>
+          </article>
+          <article class="landing-feature-card">
+            <div class="stat-icon-grad grad-pb"><i data-lucide="download"></i></div>
+            <h3>4K PNG &amp; Vector SVG Export</h3>
+            <p>Export up to 4096&times;4096px raster PNGs, copy directly to clipboard, print, or download infinitely scalable vector SVGs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-          <button type="button" class="btn btn-primary btn-sm topbar-create-btn" id="topbar-quick-create">
-            <i data-lucide="plus"></i>
-            <span>Create QR</span>
-          </button>
+    <!-- How It Works -->
+    <section class="landing-section landing-section-alt" id="workflow">
+      <div class="landing-container">
+        <div class="section-center-head">
+          <span class="badge badge-purple">3-Step Workflow</span>
+          <h2>From idea to print-ready QR in seconds</h2>
+          <p>No clutter, no sign-up walls required to start designing.</p>
+        </div>
+        <div class="workflow-grid">
+          <div class="workflow-step">
+            <span class="workflow-num">1</span>
+            <h3>Choose Format &amp; Payload</h3>
+            <p>Pick from URL, Wi-Fi, vCard 3.0, Email, SMS, Phone, or Text. Real-time validation ensures every payload is scanner-ready.</p>
+          </div>
+          <div class="workflow-step">
+            <span class="workflow-num">2</span>
+            <h3>Style &amp; Brand</h3>
+            <p>Apply gradients, module patterns, custom corner eyes, and your brand logo while live WCAG contrast checks protect scannability.</p>
+          </div>
+          <div class="workflow-step">
+            <span class="workflow-num">3</span>
+            <h3>Export or Save</h3>
+            <p>Download crisp 1x/2x/4x/4096px PNGs, vector SVGs for Figma/Illustrator, or save to your workspace library for instant reuse.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <div class="popover-anchor">
-            <button
-              type="button"
-              class="icon-btn"
-              id="notifications-btn"
-              aria-label="Notifications"
-              aria-expanded="false"
-            >
-              <i data-lucide="bell"></i>
-              <span class="notification-dot" id="notification-dot"></span>
+    <!-- Dual SaaS & Acquisition Highlight -->
+    <section class="landing-section" id="licensing">
+      <div class="landing-container">
+        <div class="section-center-head">
+          <span class="badge badge-cyan">Flexible Deployment</span>
+          <h2>Use our Cloud SaaS or own the full platform</h2>
+          <p>Whether you want a hosted account with credits or want to acquire the complete white-label codebase to launch your own SaaS business, we have you covered.</p>
+        </div>
+        <div class="pricing-grid pricing-grid-2">
+          <div class="pricing-card">
+            <span class="badge badge-purple" style="width:fit-content;">Cloud SaaS &bull; Free &amp; Credit Tiers</span>
+            <h3>CloudSurfai Hosted SaaS</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;">
+              Sign in to your workspace with a dedicated <strong>Free Tier</strong> for everyday static QR codes, or upgrade to <strong>Credit-Based Pro Plans</strong> for dynamic QR redirects, team workspaces, scan analytics, and bulk exports.
+            </p>
+            <ul class="pricing-list">
+              <li><i data-lucide="check-circle-2"></i><span>Free tier with instant studio access &amp; local saves</span></li>
+              <li><i data-lucide="check-circle-2"></i><span>Credit-based Pro tiers for dynamic links &amp; cloud sync</span></li>
+              <li><i data-lucide="check-circle-2"></i><span>Zero setup—log in and start generating immediately</span></li>
+            </ul>
+            <a href="./pricing.html" class="btn btn-secondary">Explore SaaS Plans &amp; Credits</a>
+          </div>
+
+          <div class="pricing-card featured">
+            <span class="badge badge-cyan" style="width:fit-content;">Full Acquisition &bull; White-Label</span>
+            <h3>Buy Complete Source &amp; Launch Your SaaS</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:14px;line-height:1.6;">
+              Want to own the product outright? Acquire the complete, clean codebase with full commercial rights to rebrand, connect your own billing/auth, and sell it as your own SaaS.
+            </p>
+            <ul class="pricing-list">
+              <li><i data-lucide="check-circle-2"></i><span>100% clean HTML5, CSS3 &amp; ES6+ modular source code</span></li>
+              <li><i data-lucide="check-circle-2"></i><span>Full white-label &amp; commercial resale rights</span></li>
+              <li><i data-lucide="check-circle-2"></i><span>Ready for custom backend, Stripe &amp; credit systems</span></li>
+            </ul>
+            <a href="./pricing.html#acquisition" class="btn btn-primary">View Source Acquisition</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="landing-section landing-section-alt" id="faq">
+      <div class="landing-container" style="max-width:780px;">
+        <div class="section-center-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Quick answers about privacy, exports, SaaS credits, and licensing.</p>
+        </div>
+        <div class="accordion-list">
+          <div class="accordion-item open">
+            <button type="button" class="accordion-trigger">
+              <span>Does QR Code Studio Pro require a backend to use right now?</span>
+              <i data-lucide="chevron-down"></i>
             </button>
-            <div class="popover-panel hidden" id="notifications-panel" role="region" aria-label="Notifications">
-              <div class="popover-header">
-                <span>Workspace Activity</span>
-                <button type="button" class="text-btn" id="clear-notifications-btn">Mark read</button>
-              </div>
-              <div class="popover-body" id="notifications-list"></div>
-            </div>
+            <div class="accordion-panel">No. The current Studio runs 100% locally in your browser—QR generation, styling, PNG/SVG exports, and design storage happen on your device with zero tracking.</div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>How will the Cloud SaaS and Credit system work?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="accordion-panel">Users will be able to log in with a Free account for standard static QR creation, or use Credit-based Pro plans for cloud-synced workspaces, dynamic QR management, and advanced analytics.</div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>Can I purchase the full project to run my own SaaS?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="accordion-panel">Yes! CloudSurfai offers full white-label source acquisition so founders and agencies can customize, host, and monetize the platform as their own SaaS product. See our SaaS &amp; Licensing page for details.</div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>Are my saved QR designs preserved in the browser?</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="accordion-panel">Yes, designs, uploaded logos (auto-optimized), and theme preferences are persisted in your browser's LocalStorage across sessions.</div>
           </div>
         </div>
-      </header>
-
-      <!-- Route Views Container -->
-      <main class="workspace-content" id="workspace-content">
-        <!-- View: Dashboard -->
-        <section class="view active" id="view-dashboard" data-view="dashboard" aria-labelledby="page-title"></section>
-
-        <!-- View: Create QR Code -->
-        <section class="view" id="view-create" data-view="create" aria-label="QR Code Studio Editor">
-          <div class="studio-grid">
-            <!-- Column 1: QR Type & Content -->
-            <div class="card studio-panel" id="studio-content-panel">
-              <div class="card-header">
-                <div class="step-title-wrap">
-                  <span class="step-index">1</span>
-                  <div>
-                    <h2 class="card-title">Create Your QR Code</h2>
-                    <p class="card-desc">Select payload type &amp; enter content</p>
-                  </div>
-                </div>
-                <span class="badge badge-purple" id="active-type-badge">URL</span>
-              </div>
-              <div class="card-body">
-                <div class="qr-type-grid" id="qr-type-selector" role="tablist" aria-label="QR Code Types"></div>
-                <form id="qr-content-form" class="qr-content-form" novalidate></form>
-              </div>
-            </div>
-
-            <!-- Column 2: Customization Controls -->
-            <div class="card studio-panel" id="studio-customizer-panel">
-              <div class="card-header">
-                <div class="step-title-wrap">
-                  <span class="step-index">2</span>
-                  <div>
-                    <h2 class="card-title">Customization Studio</h2>
-                    <p class="card-desc">Colors, patterns, eyes, logo &amp; settings</p>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-ghost btn-xs" id="reset-customizer-btn" title="Reset styling to defaults">
-                  <i data-lucide="rotate-ccw"></i>
-                  <span>Reset</span>
-                </button>
-              </div>
-              <div class="card-body" id="customizer-controls"></div>
-            </div>
-
-            <!-- Column 3: Live Preview & Export -->
-            <div class="card studio-panel preview-panel" id="studio-preview-panel">
-              <div class="card-header">
-                <div class="step-title-wrap">
-                  <span class="step-index">3</span>
-                  <div>
-                    <h2 class="card-title">Live Preview</h2>
-                    <p class="card-desc">Instant scannability &amp; export</p>
-                  </div>
-                </div>
-                <span class="scan-status-badge" id="scan-status-badge">
-                  <span class="status-dot"></span>
-                  <span id="scan-status-text">Scan Ready</span>
-                </span>
-              </div>
-              <div class="card-body preview-body">
-                <div class="preview-stage-toolbar">
-                  <span class="stage-label">Preview Surface</span>
-                  <div class="stage-bg-switcher" role="group" aria-label="Preview background">
-                    <button type="button" class="stage-bg-btn active" data-stage-bg="dark">Dark</button>
-                    <button type="button" class="stage-bg-btn" data-stage-bg="light">Light</button>
-                    <button type="button" class="stage-bg-btn" data-stage-bg="checker">Grid</button>
-                  </div>
-                </div>
-
-                <div class="preview-stage" id="preview-stage" data-stage-theme="dark">
-                  <div class="qr-canvas-frame" id="qr-preview-container" aria-live="polite"></div>
-                  <div class="preview-quick-bar">
-                    <button type="button" class="btn btn-secondary btn-xs" id="copy-payload-btn" title="Copy encoded QR payload">
-                      <i data-lucide="copy"></i>
-                      <span>Copy Payload</span>
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-xs" id="copy-image-btn" title="Copy QR image to clipboard">
-                      <i data-lucide="image"></i>
-                      <span>Copy PNG</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="preview-meta-row">
-                  <div class="meta-pill">
-                    <span class="meta-label">Type</span>
-                    <strong id="preview-meta-type">URL</strong>
-                  </div>
-                  <div class="meta-pill">
-                    <span class="meta-label">Size</span>
-                    <strong id="preview-meta-size">300 &times; 300 px</strong>
-                  </div>
-                  <div class="meta-pill">
-                    <span class="meta-label">ECC</span>
-                    <strong id="preview-meta-ecc">Level M</strong>
-                  </div>
-                  <div class="meta-pill">
-                    <span class="meta-label">Colors</span>
-                    <strong id="preview-meta-colors" class="meta-colors-row">
-                      <span class="mini-dot" id="meta-fg-dot"></span>
-                      <span class="mini-dot" id="meta-bg-dot"></span>
-                    </strong>
-                  </div>
-                </div>
-
-                <div class="alert alert-warning hidden" id="scannability-warning" role="alert">
-                  <i data-lucide="alert-triangle"></i>
-                  <span id="scannability-warning-text"></span>
-                </div>
-
-                <div class="preview-actions-stack">
-                  <div class="save-row">
-                    <input
-                      type="text"
-                      id="design-name-input"
-                      class="input"
-                      placeholder="Design name (e.g. Brand QR)"
-                      aria-label="Design name"
-                      maxlength="60"
-                    />
-                    <button type="button" class="btn btn-secondary" id="save-design-btn">
-                      <i data-lucide="bookmark-plus"></i>
-                      <span id="save-design-btn-label">Save</span>
-                    </button>
-                  </div>
-
-                  <div class="export-section">
-                    <div class="export-header">
-                      <span class="export-title">Export QR Code</span>
-                      <select id="png-scale-select" class="select select-sm" aria-label="PNG export resolution">
-                        <option value="1">Standard PNG (1x)</option>
-                        <option value="2" selected>High-Res PNG (2x)</option>
-                        <option value="4">Ultra HD PNG (4x)</option>
-                        <option value="custom">Custom Dimension...</option>
-                      </select>
-                    </div>
-                    <div class="custom-export-row hidden" id="custom-export-row">
-                      <label for="custom-export-size" class="sr-only">Custom PNG size in pixels</label>
-                      <input
-                        type="number"
-                        id="custom-export-size"
-                        class="input input-sm"
-                        min="128"
-                        max="4096"
-                        step="32"
-                        value="1024"
-                        placeholder="Width/Height (px)"
-                      />
-                      <span class="unit-tag">px square</span>
-                    </div>
-                    <div class="export-buttons">
-                      <button type="button" class="btn btn-primary" id="download-png-btn">
-                        <i data-lucide="download"></i>
-                        <span>Download PNG</span>
-                      </button>
-                      <button type="button" class="btn btn-outline" id="download-svg-btn">
-                        <i data-lucide="file-code-2"></i>
-                        <span>Download SVG</span>
-                      </button>
-                    </div>
-                    <button type="button" class="btn btn-secondary btn-sm" id="print-qr-btn" style="width:100%;">
-                      <i data-lucide="printer"></i>
-                      <span>Print QR Code</span>
-                    </button>
-                  </div>
-
-                  <div class="scan-safety-card" id="scan-safety-card">
-                    <div class="scan-safety-icon"><i data-lucide="shield-check"></i></div>
-                    <div>
-                      <div class="scan-safety-title" id="scan-safety-title">Scan Safety: 100% Reliable</div>
-                      <div class="scan-safety-desc" id="scan-safety-desc">High contrast and proper quiet zone detected.</div>
-                    </div>
-                  </div>
-
-                  <div class="payload-preview-bar" title="Encoded QR payload">
-                    <span class="payload-label">Payload:</span>
-                    <code class="payload-code" id="payload-preview-text">https://qrstudiopro.app</code>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- View: My QR Designs -->
-        <section class="view" id="view-designs" data-view="designs" aria-label="Saved QR Designs"></section>
-
-        <!-- View: QR Templates -->
-        <section class="view" id="view-templates" data-view="templates" aria-label="QR Code Templates"></section>
-
-        <!-- View: Analytics -->
-        <section class="view" id="view-analytics" data-view="analytics" aria-label="Workspace Analytics"></section>
-
-        <!-- View: Activity -->
-        <section class="view" id="view-activity" data-view="activity" aria-label="Activity Center"></section>
-
-        <!-- View: Settings -->
-        <section class="view" id="view-settings" data-view="settings" aria-label="Application Settings"></section>
-
-        <!-- View: Help & Docs -->
-        <section class="view" id="view-help" data-view="help" aria-label="Help and Documentation"></section>
-      </main>
-    </div>
-  </div>
-
-  <!-- Confirmation / Prompt Modal -->
-  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modal-title">Confirm Action</h3>
-        <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">
-          <i data-lucide="x"></i>
-        </button>
       </div>
-      <div class="modal-body" id="modal-body"></div>
-      <div class="modal-footer" id="modal-footer"></div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-container">
+      <div class="footer-grid">
+        <div>
+          <a href="./index.html" class="brand" style="margin-bottom:12px;">
+            <div class="brand-mark"><img src="./favicon.svg" alt="" width="26" height="26" /></div>
+            <div class="brand-text">
+              <span class="brand-name">QR STUDIO</span>
+              <span class="brand-badge">PRO</span>
+            </div>
+          </a>
+          <p style="margin:0;max-width:300px;line-height:1.6;">
+            Precision QR design, customization, and export platform—engineered for speed, privacy, and SaaS scalability.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul class="footer-links">
+            <li><a href="./app.html#create">Launch QR Studio</a></li>
+            <li><a href="./app.html#templates">QR Templates</a></li>
+            <li><a href="./app.html#dashboard">Workspace Dashboard</a></li>
+            <li><a href="./pricing.html">SaaS &amp; Licensing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="./about.html">About QR Studio Pro</a></li>
+            <li><a href="./about.html#cloudsurfai">About CloudSurfai</a></li>
+            <li><a href="./pricing.html#acquisition">Source Acquisition</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal &amp; Crawlers</h4>
+          <ul class="footer-links">
+            <li><a href="./privacy.html">Privacy Policy</a></li>
+            <li><a href="./terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="./sitemap.xml">Sitemap</a></li>
+            <li><a href="./llms.txt">LLMs.txt</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 QR Code Studio Pro. All rights reserved.</span>
+        <span class="cloudsurfai-credit">
+          <span>Crafted &amp; Powered by</span>
+          <strong>CloudSurfai</strong>
+        </span>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- Toast Container -->
-  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script type="module">
+    const SETTINGS_KEY = 'qr_studio_pro_settings_v1';
+    const readSettings = () => {
+      try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; }
+    };
+    const applyTheme = (theme) => {
+      const isLight = theme === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      const btn = document.getElementById('landing-theme-btn');
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${isLight ? 'moon' : 'sun'}"></i>`;
+        window.lucide?.createIcons({ root: btn });
+      }
+    };
+    applyTheme(readSettings().theme || 'dark');
 
-  <!-- Application Entry Point -->
-  <script type="module" src="./assets/js/app.js"></script>
+    document.getElementById('landing-theme-btn')?.addEventListener('click', () => {
+      const current = readSettings();
+      const next = current.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...current, theme: next }));
+      applyTheme(next);
+    });
+
+    if (typeof window.QRCodeStyling === 'function') {
+      const qr = new window.QRCodeStyling({
+        width: 220,
+        height: 220,
+        data: 'https://qrstudiopro.app',
+        margin: 10,
+        dotsOptions: {
+          type: 'classy-rounded',
+          gradient: { type: 'linear', rotation: 0.78, colorStops: [{ offset: 0, color: '#9575FF' }, { offset: 1, color: '#36D7EA' }] },
+        },
+        cornersSquareOptions: { type: 'extra-rounded', color: '#9575FF' },
+        cornersDotOptions: { type: 'dot', color: '#4D8DFF' },
+        backgroundOptions: { color: '#FFFFFF' },
+      });
+      qr.append(document.getElementById('landing-hero-qr'));
+    }
+
+    document.querySelectorAll('.accordion-trigger').forEach((t) => {
+      t.addEventListener('click', () => t.closest('.accordion-item')?.classList.toggle('open'));
+    });
+
+    window.lucide?.createIcons();
+  </script>
 </body>
 </html>
