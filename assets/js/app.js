@@ -298,6 +298,39 @@ function initStudioControls() {
 
   document.getElementById('save-design-btn')?.addEventListener('click', handleSaveDesign);
 
+  document.getElementById('copy-payload-btn')?.addEventListener('click', async () => {
+    const { valid, payload } = validateAndBuildPayload(state.activeType, state.fields);
+    if (!valid || !payload) {
+      showToast('Enter valid content first before copying payload.', 'warning');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast('Encoded QR payload copied to clipboard.', 'success');
+    } catch {
+      showToast('Clipboard access denied by browser.', 'error');
+    }
+  });
+
+  document.getElementById('copy-image-btn')?.addEventListener('click', async () => {
+    const canvas = document.querySelector('#qr-preview-container canvas');
+    if (!canvas) {
+      showToast('QR preview is not ready yet.', 'warning');
+      return;
+    }
+    try {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+        showToast('Image clipboard copy is not supported in this browser.', 'warning');
+        return;
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showToast('QR PNG image copied to clipboard.', 'success');
+    } catch {
+      showToast('Could not copy image to clipboard.', 'error');
+    }
+  });
+
   const scaleSelect = document.getElementById('png-scale-select');
   const customRow = document.getElementById('custom-export-row');
   scaleSelect?.addEventListener('change', () => {
@@ -730,9 +763,16 @@ function renderDashboard() {
       resetEditorToNew();
       router.navigate('create');
     },
+    onQuickCreateType: (typeId) => {
+      resetEditorToNew();
+      state.activeType = typeId;
+      state.fields = { ...getQrTypeMeta(typeId).defaults };
+      router.navigate('create');
+    },
     onOpenDesign: loadDesignIntoStudio,
     onViewAllDesigns: () => router.navigate('designs'),
     onBrowseTemplates: () => router.navigate('templates'),
+    onUseTemplate: applyTemplate,
   });
 }
 

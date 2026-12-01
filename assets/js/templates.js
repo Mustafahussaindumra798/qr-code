@@ -231,7 +231,7 @@ export function renderTemplatesView(container, onUseTemplate) {
             </div>
             <p class="template-card-desc">${escapeHtml(tpl.description)}</p>
             <div class="design-card-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-use-template="${tpl.id}">
+              <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
                 <i data-lucide="wand-2"></i>
                 <span>Use Template</span>
               </button>

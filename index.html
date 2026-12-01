@@ -209,9 +209,12 @@
             <!-- Column 1: QR Type & Content -->
             <div class="card studio-panel" id="studio-content-panel">
               <div class="card-header">
-                <div>
-                  <h2 class="card-title">1. Type &amp; Content</h2>
-                  <p class="card-desc">Choose a payload format and enter your data</p>
+                <div class="step-title-wrap">
+                  <span class="step-index">1</span>
+                  <div>
+                    <h2 class="card-title">Type &amp; Content</h2>
+                    <p class="card-desc">Choose a format and enter payload data</p>
+                  </div>
                 </div>
                 <span class="badge badge-purple" id="active-type-badge">URL</span>
               </div>
@@ -224,9 +227,12 @@
             <!-- Column 2: Customization Controls -->
             <div class="card studio-panel" id="studio-customizer-panel">
               <div class="card-header">
-                <div>
-                  <h2 class="card-title">2. Customize Design</h2>
-                  <p class="card-desc">Colors, patterns, corner eyes, logo &amp; sizing</p>
+                <div class="step-title-wrap">
+                  <span class="step-index">2</span>
+                  <div>
+                    <h2 class="card-title">Customize Design</h2>
+                    <p class="card-desc">Colors, module geometry, logo &amp; sizing</p>
+                  </div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-xs" id="reset-customizer-btn" title="Reset styling to defaults">
                   <i data-lucide="rotate-ccw"></i>
@@ -239,9 +245,12 @@
             <!-- Column 3: Live Preview & Export -->
             <div class="card studio-panel preview-panel" id="studio-preview-panel">
               <div class="card-header">
-                <div>
-                  <h2 class="card-title">3. Live Preview</h2>
-                  <p class="card-desc">Real-time scannable render</p>
+                <div class="step-title-wrap">
+                  <span class="step-index">3</span>
+                  <div>
+                    <h2 class="card-title">Live Preview</h2>
+                    <p class="card-desc">Real-time scannable render</p>
+                  </div>
                 </div>
                 <span class="scan-status-badge" id="scan-status-badge">
                   <span class="status-dot"></span>
@@ -251,6 +260,16 @@
               <div class="card-body preview-body">
                 <div class="preview-stage" id="preview-stage">
                   <div class="qr-canvas-frame" id="qr-preview-container" aria-live="polite"></div>
+                  <div class="preview-quick-bar">
+                    <button type="button" class="btn btn-secondary btn-xs" id="copy-payload-btn" title="Copy encoded QR payload">
+                      <i data-lucide="copy"></i>
+                      <span>Copy Payload</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-xs" id="copy-image-btn" title="Copy QR image to clipboard">
+                      <i data-lucide="image"></i>
+                      <span>Copy PNG</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="preview-meta-row">
@@ -279,7 +298,7 @@
                       type="text"
                       id="design-name-input"
                       class="input"
-                      placeholder="Design name (e.g. Company Website)"
+                      placeholder="Design name (e.g. Brand QR)"
                       aria-label="Design name"
                       maxlength="60"
                     />

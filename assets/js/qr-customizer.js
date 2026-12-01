@@ -1,31 +1,87 @@
 /**
  * QR Customization Studio UI & State Controller
+ * Features segmented tabs, curated color presets, and visual SVG shape previews.
  */
 
 import { debounce, escapeHtml, isValidHex, refreshIcons, showToast } from './utils.js';
 
+const COLOR_PRESETS = [
+  { id: 'obsidian', name: 'Obsidian Ink', useGradient: false, fg: '#0F172A', bg: '#FFFFFF' },
+  { id: 'violet', name: 'Electric Violet', useGradient: true, start: '#7C3AED', end: '#2563EB', bg: '#FFFFFF' },
+  { id: 'cyan', name: 'Ocean Cyan', useGradient: true, start: '#0891B2', end: '#4F46E5', bg: '#FFFFFF' },
+  { id: 'sunset', name: 'Sunset Ember', useGradient: true, start: '#EA580C', end: '#DB2777', bg: '#FFFBF5' },
+  { id: 'emerald', name: 'Emerald Mint', useGradient: true, start: '#059669', end: '#0D9488', bg: '#F8FAFC' },
+  { id: 'midnight', name: 'Midnight Dark', useGradient: false, fg: '#F8FAFC', bg: '#0F172A' },
+];
+
 const DOT_PATTERNS = [
-  { id: 'square', label: 'Square' },
-  { id: 'dots', label: 'Dots' },
-  { id: 'rounded', label: 'Rounded' },
-  { id: 'extra-rounded', label: 'Extra Round' },
-  { id: 'classy', label: 'Classy' },
-  { id: 'classy-rounded', label: 'Classy Round' },
+  {
+    id: 'square',
+    label: 'Square',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="19" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="19" y="11" width="6" height="6"/><rect x="11" y="19" width="6" height="6"/><rect x="19" y="19" width="6" height="6"/></svg>`,
+  },
+  {
+    id: 'dots',
+    label: 'Dots',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="14" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="6" cy="14" r="3"/><circle cx="22" cy="14" r="3"/><circle cx="14" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></svg>`,
+  },
+  {
+    id: 'rounded',
+    label: 'Rounded',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="1.8"/><rect x="11" y="3" width="6" height="6" rx="1.8"/><rect x="19" y="3" width="6" height="6" rx="1.8"/><rect x="3" y="11" width="6" height="6" rx="1.8"/><rect x="19" y="11" width="6" height="6" rx="1.8"/><rect x="11" y="19" width="6" height="6" rx="1.8"/><rect x="19" y="19" width="6" height="6" rx="1.8"/></svg>`,
+  },
+  {
+    id: 'extra-rounded',
+    label: 'Fluid',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><rect x="3" y="3" width="14" height="6" rx="3"/><rect x="19" y="3" width="6" height="14" rx="3"/><rect x="3" y="11" width="6" height="14" rx="3"/><rect x="11" y="19" width="14" height="6" rx="3"/></svg>`,
+  },
+  {
+    id: 'classy',
+    label: 'Classy',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><path d="M3 3h6v6H5a2 2 0 0 1-2-2V3zm8 0h6v6h-6V3zm8 0h4a2 2 0 0 1 2 2v4h-6V3zM3 11h6v6H3v-6zm16 0h6v6h-6v-6zM11 19h6v6h-6v-6zm8 0h6v4a2 2 0 0 1-2 2h-4v-6z"/></svg>`,
+  },
+  {
+    id: 'classy-rounded',
+    label: 'Editorial',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="2.5"/><path d="M11 3h6v6h-6z"/><rect x="19" y="3" width="6" height="6" rx="2.5"/><path d="M3 11h6v6H3z"/><rect x="19" y="11" width="6" height="6" rx="2.5"/><rect x="11" y="19" width="6" height="6" rx="2.5"/><path d="M19 19h6v6h-6z"/></svg>`,
+  },
 ];
 
 const EYE_SQUARE_STYLES = [
-  { id: 'square', label: 'Square' },
-  { id: 'dot', label: 'Dot' },
-  { id: 'extra-rounded', label: 'Extra Round' },
+  {
+    id: 'square',
+    label: 'Square',
+    svg: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="4" width="20" height="20"/></svg>`,
+  },
+  {
+    id: 'dot',
+    label: 'Circle',
+    svg: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3"><circle cx="14" cy="14" r="10"/></svg>`,
+  },
+  {
+    id: 'extra-rounded',
+    label: 'Rounded',
+    svg: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="4" width="20" height="20" rx="6"/></svg>`,
+  },
 ];
 
 const EYE_DOT_STYLES = [
-  { id: 'square', label: 'Square' },
-  { id: 'dot', label: 'Dot' },
+  {
+    id: 'square',
+    label: 'Square Pupil',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><rect x="8" y="8" width="12" height="12" rx="1"/></svg>`,
+  },
+  {
+    id: 'dot',
+    label: 'Dot Pupil',
+    svg: `<svg viewBox="0 0 28 28" fill="currentColor"><circle cx="14" cy="14" r="6"/></svg>`,
+  },
 ];
 
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
-const MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024;
+
+let activeTab = 'colors';
 
 export function renderCustomizer(container, config, onChange) {
   if (!container) return;
@@ -34,10 +90,39 @@ export function renderCustomizer(container, config, onChange) {
   const notifyImmediate = () => onChange(config);
 
   container.innerHTML = `
-    <!-- Colors Section -->
-    <div class="customizer-section">
-      <div class="section-heading">
-        <span>Colors &amp; Gradient</span>
+    <div class="studio-tabs" role="tablist" aria-label="Customization categories">
+      <button type="button" class="studio-tab-btn ${activeTab === 'colors' ? 'active' : ''}" data-cust-tab="colors" role="tab" aria-selected="${activeTab === 'colors'}">
+        <i data-lucide="palette"></i>
+        <span>Colors</span>
+      </button>
+      <button type="button" class="studio-tab-btn ${activeTab === 'shapes' ? 'active' : ''}" data-cust-tab="shapes" role="tab" aria-selected="${activeTab === 'shapes'}">
+        <i data-lucide="shapes"></i>
+        <span>Shapes</span>
+      </button>
+      <button type="button" class="studio-tab-btn ${activeTab === 'logo' ? 'active' : ''}" data-cust-tab="logo" role="tab" aria-selected="${activeTab === 'logo'}">
+        <i data-lucide="image"></i>
+        <span>Logo</span>
+      </button>
+      <button type="button" class="studio-tab-btn ${activeTab === 'settings' ? 'active' : ''}" data-cust-tab="settings" role="tab" aria-selected="${activeTab === 'settings'}">
+        <i data-lucide="sliders-horizontal"></i>
+        <span>Settings</span>
+      </button>
+    </div>
+
+    <!-- Pane 1: Colors -->
+    <div class="customizer-pane ${activeTab === 'colors' ? '' : 'hidden'}" data-cust-pane="colors">
+      <div class="section-heading"><span>Curated Palettes</span></div>
+      <div class="palette-presets">
+        ${COLOR_PRESETS.map((p) => {
+          const swatchBg = p.useGradient
+            ? `linear-gradient(135deg, ${p.start}, ${p.end})`
+            : p.fg;
+          return `
+            <button type="button" class="palette-swatch-btn" data-palette-id="${p.id}" title="${escapeHtml(p.name)}">
+              <span class="palette-dot" style="background:${swatchBg};"></span>
+            </button>
+          `;
+        }).join('')}
       </div>
 
       <div class="toggle-row">
@@ -86,7 +171,7 @@ export function renderCustomizer(container, config, onChange) {
           </div>
         </div>
 
-        <div class="form-row-2" style="margin-top: 10px;">
+        <div class="form-row-2" style="margin-top: 12px;">
           <div class="form-group">
             <label class="form-label" for="cust-grad-type">Gradient Type</label>
             <select id="cust-grad-type" class="select select-sm">
@@ -103,7 +188,7 @@ export function renderCustomizer(container, config, onChange) {
           </div>
         </div>
 
-        <div class="form-group" style="margin-top: 10px;">
+        <div class="form-group" style="margin-top: 12px;">
           <label class="form-label" for="cust-bg-hex-grad">Background Color</label>
           <div class="color-field">
             <input type="color" id="cust-bg-picker-grad" class="color-swatch" value="${escapeHtml(config.bgColor)}" aria-label="Background color" ${config.bgTransparent ? 'disabled' : ''} />
@@ -124,51 +209,43 @@ export function renderCustomizer(container, config, onChange) {
       </div>
     </div>
 
-    <!-- QR Patterns -->
-    <div class="customizer-section">
-      <div class="section-heading">
-        <span>QR Module Pattern</span>
-      </div>
+    <!-- Pane 2: Shapes -->
+    <div class="customizer-pane ${activeTab === 'shapes' ? '' : 'hidden'}" data-cust-pane="shapes">
+      <div class="section-heading"><span>Module Pattern</span></div>
       <div class="style-option-grid" role="radiogroup" aria-label="QR module pattern">
         ${DOT_PATTERNS.map((p) => `
           <button type="button" class="style-chip ${config.dotsType === p.id ? 'active' : ''}" data-dot-pattern="${p.id}">
-            ${p.label}
+            ${p.svg}
+            <span>${p.label}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="section-heading" style="margin-top: 6px;"><span>Outer Eye Frame</span></div>
+      <div class="style-option-grid">
+        ${EYE_SQUARE_STYLES.map((e) => `
+          <button type="button" class="style-chip ${config.cornersSquareType === e.id ? 'active' : ''}" data-eye-square="${e.id}">
+            ${e.svg}
+            <span>${e.label}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="section-heading" style="margin-top: 6px;"><span>Inner Eye Pupil</span></div>
+      <div class="form-row-2">
+        ${EYE_DOT_STYLES.map((e) => `
+          <button type="button" class="style-chip ${config.cornersDotType === e.id ? 'active' : ''}" data-eye-dot="${e.id}">
+            ${e.svg}
+            <span>${e.label}</span>
           </button>
         `).join('')}
       </div>
     </div>
 
-    <!-- Corner Eye Styles -->
-    <div class="customizer-section">
+    <!-- Pane 3: Logo -->
+    <div class="customizer-pane ${activeTab === 'logo' ? '' : 'hidden'}" data-cust-pane="logo">
       <div class="section-heading">
-        <span>Corner Eye Styles</span>
-      </div>
-      <div class="form-group">
-        <span class="form-label">Outer Eye Frame</span>
-        <div class="style-option-grid">
-          ${EYE_SQUARE_STYLES.map((e) => `
-            <button type="button" class="style-chip ${config.cornersSquareType === e.id ? 'active' : ''}" data-eye-square="${e.id}">
-              ${e.label}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-      <div class="form-group">
-        <span class="form-label">Inner Eye Pupil</span>
-        <div class="form-row-2">
-          ${EYE_DOT_STYLES.map((e) => `
-            <button type="button" class="style-chip ${config.cornersDotType === e.id ? 'active' : ''}" data-eye-dot="${e.id}">
-              ${e.label}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    </div>
-
-    <!-- Center Logo -->
-    <div class="customizer-section">
-      <div class="section-heading">
-        <span>Center Logo</span>
+        <span>Center Brand Logo</span>
         ${config.logoDataUrl ? '<span class="badge badge-cyan">ECC Auto: H</span>' : ''}
       </div>
 
@@ -209,13 +286,15 @@ export function renderCustomizer(container, config, onChange) {
           </div>
         </div>
       </div>
+
+      <p class="field-hint" style="margin:0;">
+        Adding a center logo automatically raises Error Correction to <strong>Level H (30%)</strong> so the QR stays reliably scannable.
+      </p>
     </div>
 
-    <!-- QR Technical Settings -->
-    <div class="customizer-section">
-      <div class="section-heading">
-        <span>QR Settings</span>
-      </div>
+    <!-- Pane 4: Technical Settings -->
+    <div class="customizer-pane ${activeTab === 'settings' ? '' : 'hidden'}" data-cust-pane="settings">
+      <div class="section-heading"><span>Dimensions &amp; Quiet Zone</span></div>
 
       <div class="form-row-2">
         <div class="form-group">
@@ -269,9 +348,42 @@ function bindColorPair(pickerEl, hexEl, onColor) {
 }
 
 function bindCustomizerEvents(container, config, notifyImmediate, notifyDebounced, onChange) {
+  // Tab switching
+  container.querySelectorAll('[data-cust-tab]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      activeTab = tabBtn.dataset.custTab;
+      container.querySelectorAll('[data-cust-tab]').forEach((b) => {
+        const isActive = b.dataset.custTab === activeTab;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', String(isActive));
+      });
+      container.querySelectorAll('[data-cust-pane]').forEach((pane) => {
+        pane.classList.toggle('hidden', pane.dataset.custPane !== activeTab);
+      });
+    });
+  });
+
+  // Curated color presets
+  container.querySelectorAll('[data-palette-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = COLOR_PRESETS.find((x) => x.id === btn.dataset.paletteId);
+      if (!p) return;
+      config.useGradient = p.useGradient;
+      config.bgColor = p.bg;
+      config.bgTransparent = false;
+      if (p.useGradient) {
+        config.gradientStart = p.start;
+        config.gradientEnd = p.end;
+      } else {
+        config.fgColor = p.fg;
+      }
+      renderCustomizer(container, config, onChange);
+      notifyImmediate();
+    });
+  });
+
   // Gradient toggle
-  const gradToggle = container.querySelector('#cust-use-gradient');
-  gradToggle?.addEventListener('change', (e) => {
+  container.querySelector('#cust-use-gradient')?.addEventListener('change', (e) => {
     config.useGradient = e.target.checked;
     renderCustomizer(container, config, onChange);
     notifyImmediate();
