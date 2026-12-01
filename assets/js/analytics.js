@@ -28,12 +28,12 @@ function destroyExistingChart(canvas) {
   }
 }
 
-function getLast7DaysBuckets(designs) {
+function getDaysBuckets(designs, rangeDays = 7) {
   const days = [];
   const counts = [];
   const now = new Date();
 
-  for (let i = 6; i >= 0; i--) {
+  for (let i = rangeDays - 1; i >= 0; i--) {
     const d = new Date(now);
     d.setDate(now.getDate() - i);
     const key = d.toISOString().slice(0, 10);
@@ -49,9 +49,13 @@ function getLast7DaysBuckets(designs) {
   });
 
   const isDemo = designs.length === 0;
+  const demoSeries = rangeDays === 30
+    ? [1, 0, 2, 1, 3, 2, 1, 4, 2, 3, 5, 2, 1, 3, 4, 2, 6, 3, 2, 4, 5, 3, 4, 2, 5, 6, 4, 3, 5, 4]
+    : [1, 2, 1, 3, 2, 4, 3];
+
   return {
     labels: days.map((d) => d.label),
-    data: isDemo ? [1, 2, 1, 3, 2, 4, 3] : counts,
+    data: isDemo ? demoSeries : counts,
     isDemo,
   };
 }
@@ -59,22 +63,23 @@ function getLast7DaysBuckets(designs) {
 /**
  * Render the 3 Chart.js visualizations onto provided canvas elements.
  */
-export function renderAnalyticsCharts({ lineCanvas, doughnutCanvas, barCanvas, centerTotalEl }) {
+export function renderAnalyticsCharts({ lineCanvas, doughnutCanvas, barCanvas, centerTotalEl, rangeDays = 7 }) {
   if (typeof window.Chart !== 'function') return { isDemo: true };
 
   const designs = getDesigns();
   const isLight = document.documentElement.classList.contains('light');
-  const tickColor = isLight ? '#64748B' : '#A1AAB9';
-  const gridColor = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(255, 255, 255, 0.06)';
+  const tickColor = isLight ? '#65728A' : '#A4B2C8';
+  const gridColor = isLight ? 'rgba(23, 32, 51, 0.06)' : 'rgba(255, 255, 255, 0.06)';
+  const tooltipBg = isLight ? '#172033' : '#0D1220';
 
   // 1. QR Creation Activity (Area Line Chart)
-  const activity = getLast7DaysBuckets(designs);
+  const activity = getDaysBuckets(designs, rangeDays);
   if (lineCanvas) {
     destroyExistingChart(lineCanvas);
     const ctx = lineCanvas.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 0, 220);
-    grad.addColorStop(0, activity.isDemo ? 'rgba(139, 92, 246, 0.22)' : 'rgba(139, 92, 246, 0.42)');
-    grad.addColorStop(1, 'rgba(59, 130, 246, 0.02)');
+    grad.addColorStop(0, activity.isDemo ? 'rgba(149, 117, 255, 0.24)' : 'rgba(149, 117, 255, 0.44)');
+    grad.addColorStop(1, 'rgba(77, 141, 255, 0.02)');
 
     const lineChart = new window.Chart(ctx, {
       type: 'line',
@@ -84,14 +89,14 @@ export function renderAnalyticsCharts({ lineCanvas, doughnutCanvas, barCanvas, c
           {
             label: activity.isDemo ? 'Demo Preview' : 'QR Designs Created',
             data: activity.data,
-            borderColor: activity.isDemo ? 'rgba(139, 92, 246, 0.55)' : '#8B5CF6',
+            borderColor: activity.isDemo ? 'rgba(149, 117, 255, 0.65)' : (isLight ? '#7656E8' : '#9575FF'),
             borderDash: activity.isDemo ? [5, 5] : [],
             backgroundColor: grad,
             fill: true,
             tension: 0.4,
-            pointRadius: 3.5,
+            pointRadius: rangeDays > 14 ? 2 : 3.5,
             pointHoverRadius: 6,
-            pointBackgroundColor: '#22D3EE',
+            pointBackgroundColor: isLight ? '#16A6A1' : '#36D7EA',
             borderWidth: 2.5,
           },
         ],
@@ -102,8 +107,8 @@ export function renderAnalyticsCharts({ lineCanvas, doughnutCanvas, barCanvas, c
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0E1220',
-            borderColor: '#283449',
+            backgroundColor: tooltipBg,
+            borderColor: '#263650',
             borderWidth: 1,
             padding: 10,
           },
@@ -111,7 +116,7 @@ export function renderAnalyticsCharts({ lineCanvas, doughnutCanvas, barCanvas, c
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: tickColor, font: { size: 11 } },
+            ticks: { color: tickColor, maxTicksLimit: 8, font: { size: 11 } },
           },
           y: {
             beginAtZero: true,
@@ -376,4 +381,70 @@ export function renderAnalyticsView(container, { onCreateNew }) {
     barCanvas: container.querySelector('#analytics-bar-chart'),
     centerTotalEl: container.querySelector('#analytics-doughnut-total'),
   });
+}
+
+/**
+ * Dedicated Activity Center View (#activity)
+ */
+export function renderActivityView(container, { onCreateNew, onClearActivity }) {
+  if (!container) return;
+
+  const events = getNotifications();
+
+  container.innerHTML = `
+    <div class="page-section-header">
+      <div>
+        <h2>Activity Center</h2>
+        <p>Real-time local event history for saved designs, renames, templates, and exports.</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        ${events.length > 0 ? '<button type="button" class="btn btn-secondary btn-sm" id="activity-clear-btn">Clear Log</button>' : ''}
+        <button type="button" class="btn btn-primary btn-sm" id="activity-create-btn">
+          <i data-lucide="plus"></i>
+          <span>Create QR</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Workspace Event Timeline</h3>
+          <p class="card-desc">${events.length} recorded local event(s)</p>
+        </div>
+        <span class="badge badge-cyan">LocalStorage Log</span>
+      </div>
+      <div class="card-body">
+        ${events.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-icon"><i data-lucide="activity"></i></div>
+            <h3 class="empty-title">No workspace activity yet</h3>
+            <p class="empty-desc">Create, save, rename, duplicate, or export a QR code to see your local activity timeline here.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="activity-empty-create-btn">
+              <i data-lucide="plus"></i>
+              <span>Create Your First QR</span>
+            </button>
+          </div>
+        ` : `
+          <div class="activity-timeline">
+            ${events.map((ev) => `
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div style="flex:1;">
+                  <div class="timeline-text">${escapeHtml(ev.message)}</div>
+                  <div class="timeline-time">${formatDate(ev.time)}</div>
+                </div>
+                <span class="badge ${ev.read ? 'badge-neutral' : 'badge-purple'}">${ev.read ? 'Seen' : 'New'}</span>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+
+  refreshIcons(container);
+  container.querySelector('#activity-create-btn')?.addEventListener('click', onCreateNew);
+  container.querySelector('#activity-empty-create-btn')?.addEventListener('click', onCreateNew);
+  container.querySelector('#activity-clear-btn')?.addEventListener('click', onClearActivity);
 }

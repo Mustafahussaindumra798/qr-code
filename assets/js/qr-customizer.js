@@ -115,15 +115,26 @@ export function renderCustomizer(container, config, onChange) {
 
     <!-- TAB 1: COLORS -->
     <div class="customizer-pane ${activeTab === 'colors' ? '' : 'hidden'}" data-cust-pane="colors">
-      <div class="section-heading"><span>Preset Color Combinations</span></div>
-      <div class="palette-presets">
+      <div class="section-heading"><span>Visual Color Themes</span></div>
+      <div class="color-theme-grid">
         ${COLOR_PRESETS.map((p) => {
-          const swatchBg = p.useGradient
-            ? `linear-gradient(135deg, ${p.start}, ${p.end})`
-            : p.fg;
+          const qrFg = p.useGradient ? p.start : p.fg;
+          const isMatch = p.useGradient
+            ? (config.useGradient && config.gradientStart === p.start && config.gradientEnd === p.end)
+            : (!config.useGradient && config.fgColor === p.fg && config.bgColor === p.bg);
           return `
-            <button type="button" class="palette-swatch-btn" data-palette-id="${p.id}" title="${escapeHtml(p.name)}">
-              <span class="palette-dot" style="background:${swatchBg};"></span>
+            <button type="button" class="color-theme-card ${isMatch ? 'active' : ''}" data-palette-id="${p.id}">
+              <div class="theme-mini-qr" style="background:${p.bg};color:${qrFg};">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="2" width="7" height="7" rx="1.5"/>
+                  <rect x="15" y="2" width="7" height="7" rx="1.5"/>
+                  <rect x="2" y="15" width="7" height="7" rx="1.5"/>
+                  <rect x="11" y="11" width="4" height="4" rx="1"/>
+                  <rect x="17" y="15" width="5" height="7" rx="1"/>
+                  <rect x="11" y="17" width="4" height="5" rx="1"/>
+                </svg>
+              </div>
+              <span class="theme-card-name">${escapeHtml(p.name)}</span>
             </button>
           `;
         }).join('')}

@@ -2,7 +2,7 @@
  * QR Code Studio Pro — Main Application Controller
  */
 
-import { renderAnalyticsView } from './analytics.js';
+import { renderActivityView, renderAnalyticsView } from './analytics.js';
 import { renderDashboardView } from './dashboard.js';
 import { renderCustomizer } from './qr-customizer.js';
 import { exportQrCode } from './qr-export.js';
@@ -69,12 +69,19 @@ document.addEventListener('DOMContentLoaded', () => {
       renderTemplates();
     } else if (route === 'analytics') {
       renderAnalytics();
+    } else if (route === 'activity') {
+      renderActivity();
     } else if (route === 'settings') {
       renderSettingsView();
     } else if (route === 'help') {
       renderHelpView();
     }
   });
+
+  // Dismiss branded preloader smoothly
+  setTimeout(() => {
+    document.getElementById('app-preloader')?.classList.add('is-done');
+  }, 220);
 
   document.getElementById('topbar-quick-create')?.addEventListener('click', () => {
     resetEditorToNew();
@@ -110,9 +117,11 @@ function initThemeToggle() {
     const nextTheme = current.theme === 'light' ? 'dark' : 'light';
     saveSettings({ ...current, theme: nextTheme });
     applyAppearanceSettings();
-    // Sync Settings page radio/select if currently open
     const themeSelect = document.getElementById('set-theme-mode');
     if (themeSelect) themeSelect.value = nextTheme;
+    // Re-render active chart views so Chart.js updates theme colors immediately
+    if (document.getElementById('view-dashboard')?.classList.contains('active')) renderDashboard();
+    if (document.getElementById('view-analytics')?.classList.contains('active')) renderAnalytics();
     showToast(`Switched to ${nextTheme === 'light' ? 'Light' : 'Dark'} mode.`, 'info');
   });
 }
@@ -423,6 +432,22 @@ function initStudioControls() {
       btn.disabled = false;
       if (labelSpan) labelSpan.textContent = prevLabel;
     }
+  });
+
+  document.getElementById('print-qr-btn')?.addEventListener('click', () => {
+    const canvas = document.querySelector('#qr-preview-container canvas');
+    if (!canvas) {
+      showToast('Generate a QR code first before printing.', 'warning');
+      return;
+    }
+    const dataUrl = canvas.toDataURL('image/png');
+    const win = window.open('', '_blank', 'width=520,height=560');
+    if (!win) {
+      showToast('Pop-up blocked. Please allow pop-ups to print.', 'warning');
+      return;
+    }
+    win.document.write(`<!DOCTYPE html><html><head><title>Print QR Code</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:sans-serif;}img{max-width:340px;}</style></head><body><img src="${dataUrl}" onload="window.print();"/></body></html>`);
+    win.document.close();
   });
 
   document.getElementById('download-svg-btn')?.addEventListener('click', async (e) => {
@@ -741,6 +766,24 @@ function updateLivePreview() {
   } else {
     warningBox?.classList.add('hidden');
   }
+
+  // Update Scan Safety card & Payload preview bar
+  const safetyCard = document.getElementById('scan-safety-card');
+  const safetyTitle = document.getElementById('scan-safety-title');
+  const safetyDesc = document.getElementById('scan-safety-desc');
+  if (safetyCard && safetyTitle && safetyDesc) {
+    const hasWarn = !valid || scanCheck.warnings.length > 0;
+    safetyCard.classList.toggle('is-warning', hasWarn);
+    safetyTitle.textContent = hasWarn ? 'Scan Safety: Attention Needed' : 'Scan Safety: 100% Reliable';
+    safetyDesc.textContent = !valid
+      ? 'Fix content validation errors to update payload.'
+      : (scanCheck.warnings[0] || 'High contrast and proper quiet zone detected.');
+  }
+
+  const payloadEl = document.getElementById('payload-preview-text');
+  if (payloadEl) {
+    payloadEl.textContent = previewPayload;
+  }
 }
 
 function handleSaveDesign() {
@@ -845,6 +888,29 @@ function renderAnalytics() {
     onCreateNew: () => {
       resetEditorToNew();
       router.navigate('create');
+    },
+  });
+}
+
+function renderActivity() {
+  renderActivityView(document.getElementById('view-activity'), {
+    onCreateNew: () => {
+      resetEditorToNew();
+      router.navigate('create');
+    },
+    onClearActivity: () => {
+      openModal({
+        title: 'Clear Activity Log',
+        bodyHtml: '<p>Clear all recorded workspace activity events? Your saved QR designs will not be affected.</p>',
+        confirmText: 'Clear Log',
+        confirmClass: 'btn-danger',
+        onConfirm: () => {
+          localStorage.removeItem('qr_studio_pro_notifications_v1');
+          updateWorkspaceIndicators();
+          renderActivity();
+          showToast('Activity log cleared.', 'info');
+        },
+      });
     },
   });
 }

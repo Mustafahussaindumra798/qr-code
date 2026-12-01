@@ -1585,3 +1585,147 @@ kbd {
   background: var(--grad-pink-purple);
   color: #FFFFFF;
 }
+
+/* ==========================================================================
+   KPI Sparklines, Visual Color Theme Cards, Scan Safety & Payload Strip
+   ========================================================================== */
+
+.stat-card {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.kpi-sparkline {
+  width: 100%;
+  height: 26px;
+  display: block;
+}
+
+.color-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.color-theme-card:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.color-theme-card.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--text-primary);
+}
+
+.theme-mini-qr {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+}
+
+.theme-mini-qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+.theme-card-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.scan-safety-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  border: 1px solid rgba(33, 201, 151, 0.28);
+}
+
+.scan-safety-card.is-warning {
+  background: var(--warning-soft);
+  border-color: rgba(245, 166, 91, 0.35);
+}
+
+.scan-safety-icon {
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.scan-safety-card.is-warning .scan-safety-icon {
+  color: var(--warning);
+}
+
+.scan-safety-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.scan-safety-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scan-safety-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.payload-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  min-width: 0;
+}
+
+.payload-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.payload-code {
+  font-family: var(--font-mono);
+  color: var(--accent-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

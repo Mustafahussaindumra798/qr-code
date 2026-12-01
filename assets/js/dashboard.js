@@ -1,5 +1,5 @@
 /**
- * Dashboard View — Premium SaaS Overview with Animated Stats, Chart.js Analytics & Activity Timeline
+ * Dashboard View — Executive SaaS Workspace with KPI Sparklines, Date-Filtered Charts & Activity
  */
 
 import { renderAnalyticsCharts } from './analytics.js';
@@ -40,6 +40,8 @@ const QUICK_CREATE_CARDS = [
   },
 ];
 
+let activeRangeDays = 7;
+
 export function renderDashboardView(
   container,
   { onQuickCreate, onQuickCreateType, onOpenDesign, onViewAllDesigns, onBrowseTemplates, onViewAnalytics }
@@ -62,15 +64,15 @@ export function renderDashboardView(
   const recentDesigns = designs.slice(0, 4);
 
   container.innerHTML = `
-    <!-- A. Hero Header -->
+    <!-- A. Hero Section -->
     <div class="dash-hero-banner">
       <div class="dash-hero-content">
         <div class="dash-date-pill">
           <i data-lucide="calendar"></i>
           <span>${escapeHtml(todayStr)}</span>
         </div>
-        <h2 class="dash-welcome-title">Welcome to QR Studio</h2>
-        <p class="dash-welcome-sub">Create, customize and manage your QR experiences.</p>
+        <h2 class="dash-welcome-title">Your QR Design Workspace</h2>
+        <p class="dash-welcome-sub">Create, customize and manage beautiful QR experiences.</p>
       </div>
       <div class="dash-header-actions">
         <button type="button" class="btn btn-secondary" id="dash-templates-btn">
@@ -84,57 +86,91 @@ export function renderDashboardView(
       </div>
     </div>
 
-    <!-- B. Animated Gradient Statistics Cards -->
+    <!-- B. Advanced KPI Cards with Micro Sparklines -->
     <div class="stats-grid">
       <div class="stat-card grad-purple-blue stagger-item">
-        <div>
-          <div class="stat-label">Total QR Designs</div>
-          <div class="stat-value" data-count-up="${totalDesigns}">0</div>
-          <div class="stat-sub">All saved workspace items</div>
+        <div class="stat-top-row">
+          <div>
+            <div class="stat-label">Total QR Designs</div>
+            <div class="stat-value" data-count-up="${totalDesigns}">0</div>
+            <div class="stat-sub">Saved in LocalStorage</div>
+          </div>
+          <div class="stat-icon-grad grad-pb"><i data-lucide="qr-code"></i></div>
         </div>
-        <div class="stat-icon-grad grad-pb"><i data-lucide="qr-code"></i></div>
+        <svg class="kpi-sparkline" viewBox="0 0 120 28" fill="none" aria-hidden="true">
+          <path d="M2 22 C 20 18, 30 8, 48 14 C 66 20, 82 4, 118 8" stroke="#9575FF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
       </div>
 
       <div class="stat-card grad-blue-cyan stagger-item">
-        <div>
-          <div class="stat-label">Saved This Week</div>
-          <div class="stat-value" data-count-up="${recentSavedCount}">0</div>
-          <div class="stat-sub">Last 7 days in LocalStorage</div>
+        <div class="stat-top-row">
+          <div>
+            <div class="stat-label">Saved This Week</div>
+            <div class="stat-value" data-count-up="${recentSavedCount}">0</div>
+            <div class="stat-sub">Last 7 days activity</div>
+          </div>
+          <div class="stat-icon-grad grad-bc"><i data-lucide="folders"></i></div>
         </div>
-        <div class="stat-icon-grad grad-bc"><i data-lucide="folders"></i></div>
+        <svg class="kpi-sparkline" viewBox="0 0 120 28" fill="none" aria-hidden="true">
+          <rect x="6" y="14" width="10" height="12" rx="3" fill="rgba(54,215,234,0.35)"/>
+          <rect x="24" y="10" width="10" height="16" rx="3" fill="rgba(54,215,234,0.5)"/>
+          <rect x="42" y="16" width="10" height="10" rx="3" fill="rgba(54,215,234,0.4)"/>
+          <rect x="60" y="6" width="10" height="20" rx="3" fill="rgba(54,215,234,0.7)"/>
+          <rect x="78" y="11" width="10" height="15" rx="3" fill="rgba(54,215,234,0.55)"/>
+          <rect x="96" y="4" width="10" height="22" rx="3" fill="#36D7EA"/>
+        </svg>
       </div>
 
       <div class="stat-card grad-pink-purple stagger-item">
-        <div>
-          <div class="stat-label">QR Templates</div>
-          <div class="stat-value" data-count-up="${QR_TEMPLATES.length}">0</div>
-          <div class="stat-sub">Curated across 6 categories</div>
+        <div class="stat-top-row">
+          <div>
+            <div class="stat-label">QR Templates</div>
+            <div class="stat-value" data-count-up="${QR_TEMPLATES.length}">0</div>
+            <div class="stat-sub">Across 6 categories</div>
+          </div>
+          <div class="stat-icon-grad grad-pp"><i data-lucide="gallery-vertical"></i></div>
         </div>
-        <div class="stat-icon-grad grad-pp"><i data-lucide="gallery-vertical"></i></div>
+        <svg class="kpi-sparkline" viewBox="0 0 120 28" fill="none" aria-hidden="true">
+          <path d="M2 20 Q 32 24, 58 14 T 118 6" stroke="#F472B6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
       </div>
 
       <div class="stat-card grad-emerald-cyan stagger-item">
-        <div>
-          <div class="stat-label">QR Types</div>
-          <div class="stat-value" data-count-up="${QR_TYPES.length}">0</div>
-          <div class="stat-sub">URL, Wi-Fi, vCard &amp; more</div>
+        <div class="stat-top-row">
+          <div>
+            <div class="stat-label">QR Types</div>
+            <div class="stat-value" data-count-up="${QR_TYPES.length}">0</div>
+            <div class="stat-sub">URL, Wi-Fi, vCard &amp; more</div>
+          </div>
+          <div class="stat-icon-grad grad-ec"><i data-lucide="layers"></i></div>
         </div>
-        <div class="stat-icon-grad grad-ec"><i data-lucide="layers"></i></div>
+        <svg class="kpi-sparkline" viewBox="0 0 120 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="3" fill="#21C997" opacity="0.45"/>
+          <circle cx="34" cy="14" r="3" fill="#21C997" opacity="0.6"/>
+          <circle cx="54" cy="14" r="3" fill="#21C997" opacity="0.75"/>
+          <circle cx="74" cy="14" r="3" fill="#21C997" opacity="0.85"/>
+          <circle cx="94" cy="14" r="3" fill="#21C997"/>
+          <circle cx="112" cy="14" r="3" fill="#36D7EA"/>
+        </svg>
       </div>
     </div>
 
-    <!-- C. Analytics Section (Charts) -->
+    <!-- C. Advanced Analytics (Charts with Date Range Selector) -->
     <div class="analytics-charts-grid" style="margin-bottom: 20px;">
       <div class="card chart-card chart-span-2">
         <div class="card-header">
           <div>
             <h3 class="card-title">QR Creation Activity</h3>
-            <p class="card-desc">7-day creation volume from your local workspace</p>
+            <p class="card-desc">Creation timeline from your local workspace</p>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge ${totalDesigns === 0 ? 'badge-purple' : 'badge-cyan'}">
               ${totalDesigns === 0 ? 'Demo Preview' : 'Live Local Data'}
             </span>
+            <select id="dash-range-select" class="select select-sm" style="width:auto;" aria-label="Chart date range">
+              <option value="7" ${activeRangeDays === 7 ? 'selected' : ''}>Last 7 Days</option>
+              <option value="30" ${activeRangeDays === 30 ? 'selected' : ''}>Last 30 Days</option>
+            </select>
             <button type="button" class="btn btn-ghost btn-xs" id="dash-analytics-btn">Full Analytics</button>
           </div>
         </div>
@@ -191,12 +227,12 @@ export function renderDashboardView(
       </div>
     </div>
 
-    <!-- E. Recent QR Designs & F. Design Activity + Timeline -->
+    <!-- E. Recent Designs & F. Saved Design Activity + Timeline -->
     <div class="dashboard-split">
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Recent QR Designs</h3>
+            <h3 class="card-title">Recent Designs</h3>
             <p class="card-desc">Your latest saved QR configurations</p>
           </div>
           ${totalDesigns > 0 ? '<button type="button" class="btn btn-ghost btn-xs" id="dash-view-all-btn">View All</button>' : ''}
@@ -245,7 +281,7 @@ export function renderDashboardView(
         <div class="card chart-card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Design Activity</h3>
+              <h3 class="card-title">Saved Design Activity</h3>
               <p class="card-desc">Saved QR codes by format</p>
             </div>
           </div>
@@ -291,18 +327,24 @@ export function renderDashboardView(
 
   refreshIcons(container);
 
-  // Count-up animation for all 4 stat cards
   container.querySelectorAll('[data-count-up]').forEach((el) => animateCountUp(el, el.dataset.countUp));
 
-  // Render Chart.js charts
-  renderAnalyticsCharts({
-    lineCanvas: container.querySelector('#dash-line-chart'),
-    doughnutCanvas: container.querySelector('#dash-doughnut-chart'),
-    barCanvas: container.querySelector('#dash-bar-chart'),
-    centerTotalEl: container.querySelector('#dash-doughnut-total'),
+  const drawCharts = () => {
+    renderAnalyticsCharts({
+      lineCanvas: container.querySelector('#dash-line-chart'),
+      doughnutCanvas: container.querySelector('#dash-doughnut-chart'),
+      barCanvas: container.querySelector('#dash-bar-chart'),
+      centerTotalEl: container.querySelector('#dash-doughnut-total'),
+      rangeDays: activeRangeDays,
+    });
+  };
+  drawCharts();
+
+  container.querySelector('#dash-range-select')?.addEventListener('change', (e) => {
+    activeRangeDays = Number(e.target.value) || 7;
+    drawCharts();
   });
 
-  // Render real QR thumbnails
   recentDesigns.forEach((d) => {
     const thumb = container.querySelector(`#dash-thumb-${d.id}`);
     const { payload } = validateAndBuildPayload(d.type, d.fields);

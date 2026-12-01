@@ -23,6 +23,10 @@ const ROUTE_META = {
     title: 'Analytics',
     subtitle: 'Local workspace creation insights & distribution',
   },
+  activity: {
+    title: 'Activity Center',
+    subtitle: 'Timeline of saved designs, exports, and template events',
+  },
   settings: {
     title: 'Settings',
     subtitle: 'Default styling preferences and LocalStorage management',
@@ -47,11 +51,11 @@ export function initRouter(onRouteChange) {
       el.classList.toggle('active', el.dataset.route === validRoute);
     });
 
-    // Update topbar title & subtitle
+    // Update topbar title & breadcrumb
     const titleEl = document.getElementById('page-title');
-    const subEl = document.getElementById('page-subtitle');
+    const crumbEl = document.getElementById('breadcrumb-current');
     if (titleEl) titleEl.textContent = ROUTE_META[validRoute].title;
-    if (subEl) subEl.textContent = ROUTE_META[validRoute].subtitle;
+    if (crumbEl) crumbEl.textContent = ROUTE_META[validRoute].title;
 
     // Close mobile drawer if open
     document.getElementById('app-shell')?.classList.remove('mobile-nav-open');

@@ -24,6 +24,14 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
+  <!-- Branded Loading Screen -->
+  <div class="app-preloader" id="app-preloader" aria-hidden="true">
+    <div class="preloader-logo">
+      <img src="./favicon.svg" alt="" width="30" height="30" />
+    </div>
+    <span class="preloader-text">QR STUDIO PRO</span>
+  </div>
+
   <div class="app-shell" id="app-shell">
     <!-- Mobile Sidebar Backdrop -->
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
@@ -74,11 +82,19 @@
         </div>
 
         <div class="nav-section">
-          <span class="nav-section-label">Management</span>
+          <span class="nav-section-label">Insights</span>
           <a href="#analytics" class="nav-item" data-route="analytics">
             <i data-lucide="bar-chart-3"></i>
             <span class="nav-label">Analytics</span>
           </a>
+          <a href="#activity" class="nav-item" data-route="activity">
+            <i data-lucide="activity"></i>
+            <span class="nav-label">Activity</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-label">Preferences</span>
           <a href="#settings" class="nav-item" data-route="settings">
             <i data-lucide="settings"></i>
             <span class="nav-label">Settings</span>
@@ -86,6 +102,10 @@
           <a href="#help" class="nav-item" data-route="help">
             <i data-lucide="circle-help"></i>
             <span class="nav-label">Help Center</span>
+          </a>
+          <a href="./landing.html" class="nav-item" target="_blank" rel="noopener">
+            <i data-lucide="sparkles"></i>
+            <span class="nav-label">Landing Page</span>
           </a>
         </div>
       </nav>
@@ -126,8 +146,12 @@
             <i data-lucide="menu"></i>
           </button>
           <div class="page-heading">
+            <div class="breadcrumb-trail" aria-label="Breadcrumb">
+              <a href="#dashboard" data-route="dashboard">Home</a>
+              <span>/</span>
+              <span id="breadcrumb-current">Dashboard</span>
+            </div>
             <h1 class="page-title" id="page-title">Dashboard</h1>
-            <span class="page-subtitle" id="page-subtitle">Overview of your local QR workspace</span>
           </div>
         </div>
 
@@ -345,6 +369,23 @@
                         <span>Download SVG</span>
                       </button>
                     </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="print-qr-btn" style="width:100%;">
+                      <i data-lucide="printer"></i>
+                      <span>Print QR Code</span>
+                    </button>
+                  </div>
+
+                  <div class="scan-safety-card" id="scan-safety-card">
+                    <div class="scan-safety-icon"><i data-lucide="shield-check"></i></div>
+                    <div>
+                      <div class="scan-safety-title" id="scan-safety-title">Scan Safety: 100% Reliable</div>
+                      <div class="scan-safety-desc" id="scan-safety-desc">High contrast and proper quiet zone detected.</div>
+                    </div>
+                  </div>
+
+                  <div class="payload-preview-bar" title="Encoded QR payload">
+                    <span class="payload-label">Payload:</span>
+                    <code class="payload-code" id="payload-preview-text">https://qrstudiopro.app</code>
                   </div>
                 </div>
               </div>
@@ -360,6 +401,9 @@
 
         <!-- View: Analytics -->
         <section class="view" id="view-analytics" data-view="analytics" aria-label="Workspace Analytics"></section>
+
+        <!-- View: Activity -->
+        <section class="view" id="view-activity" data-view="activity" aria-label="Activity Center"></section>
 
         <!-- View: Settings -->
         <section class="view" id="view-settings" data-view="settings" aria-label="Application Settings"></section>
