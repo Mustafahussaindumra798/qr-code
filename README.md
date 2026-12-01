@@ -43,24 +43,29 @@ A complete, client-side QR Code creation, customization, and export web applicat
 ```text
 qr-code-studio-pro/
 ├── index.html
+├── landing.html
 ├── favicon.svg
 ├── README.md
 └── assets/
     ├── css/
-    │   ├── style.css         # Design tokens, shell, sidebar, topbar
+    │   ├── style.css         # Design tokens, dark/light themes, shell, sidebar, topbar
     │   ├── components.css    # Cards, buttons, forms, modals, toasts
     │   ├── dashboard.css     # Studio 3-column grid, dashboard, templates, settings
+    │   ├── landing.css       # Public landing page styles
     │   └── responsive.css    # Desktop, tablet, and mobile breakpoints
     └── js/
-        ├── app.js            # Main application controller & view orchestration
+        ├── app.js            # Main application controller & studio orchestration
         ├── router.js         # Hash-based SPA router
         ├── qr-generator.js   # qr-code-styling wrapper & scannability checks
-        ├── qr-customizer.js  # Customization panel UI & event bindings
+        ├── qr-customizer.js  # Customization panel UI & logo optimization
         ├── qr-export.js      # PNG (multi-scale/custom) & SVG download handler
         ├── qr-types.js       # 7 QR schemas, validation & payload builders
         ├── vcard.js          # vCard 3.0 generator
         ├── wifi.js           # Wi-Fi payload generator & escaping
         ├── templates.js      # Template presets & gallery renderer
+        ├── designs.js        # Saved QR designs library view
+        ├── analytics.js      # Chart.js analytics & activity timeline views
+        ├── settings.js       # Settings & Help documentation views
         ├── storage.js        # LocalStorage persistence & quota safety
         ├── dashboard.js      # Real LocalStorage metrics & recent designs
         └── utils.js          # Debounce, contrast ratio, modals, toasts
@@ -95,6 +100,7 @@ All dependencies are client-side only with zero backend requirements:
 | Library | Version | Purpose |
 | :--- | :--- | :--- |
 | [`qr-code-styling`](https://github.com/kozakdenys/qr-code-styling) | `1.8.4` (CDN) | Client-side Canvas & SVG QR generation and styling |
+| [`Chart.js`](https://www.chartjs.org/) | `4.4.7` (CDN) | Interactive Dashboard & Analytics charts |
 | [`Lucide Icons`](https://lucide.dev/) | `0.460.0` (CDN) | Crisp vector UI icons |
 | [`Google Fonts (Inter & JetBrains Mono)`](https://fonts.google.com/) | — | UI & monospace typography |
 

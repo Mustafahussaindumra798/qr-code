@@ -80,6 +80,49 @@ const EYE_DOT_STYLES = [
 
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
 const MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024;
+const TARGET_LOGO_DATA_URL_LENGTH = 150_000;
+
+/**
+ * Downscale oversized raster logos (PNG/JPEG) on an offscreen canvas so they
+ * fit comfortably inside LocalStorage without being stripped on save.
+ */
+function optimizeLogoDataUrl(dataUrl, mimeType) {
+  return new Promise((resolve) => {
+    if (!dataUrl || dataUrl.length <= TARGET_LOGO_DATA_URL_LENGTH || mimeType === 'image/svg+xml') {
+      resolve({ dataUrl, optimized: false });
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+      const w = Math.max(32, Math.round((img.width || maxDim) * scale));
+      const h = Math.max(32, Math.round((img.height || maxDim) * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve({ dataUrl, optimized: false });
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+
+      let result = canvas.toDataURL('image/png');
+      if (result.length > TARGET_LOGO_DATA_URL_LENGTH) {
+        result = canvas.toDataURL('image/webp', 0.86);
+      }
+      if (result.length > TARGET_LOGO_DATA_URL_LENGTH) {
+        result = canvas.toDataURL('image/jpeg', 0.82);
+      }
+      resolve({ dataUrl: result, optimized: true });
+    };
+    img.onerror = () => resolve({ dataUrl, optimized: false });
+    img.src = dataUrl;
+  });
+}
 
 let activeTab = 'colors';
 
@@ -506,13 +549,20 @@ function bindCustomizerEvents(container, config, notifyImmediate, notifyDebounce
     }
 
     const reader = new FileReader();
-    reader.onload = () => {
-      config.logoDataUrl = String(reader.result || '');
+    reader.onload = async () => {
+      const rawUrl = String(reader.result || '');
+      const { dataUrl, optimized } = await optimizeLogoDataUrl(rawUrl, file.type);
+      config.logoDataUrl = dataUrl;
       config.logoName = file.name;
       config.errorCorrectionLevel = 'H';
       renderCustomizer(container, config, onChange);
       notifyImmediate();
-      showToast('Logo added & Error Correction set to High (H).', 'success');
+      showToast(
+        optimized
+          ? 'Logo optimized for storage & Error Correction set to High (H).'
+          : 'Logo added & Error Correction set to High (H).',
+        'success'
+      );
     };
     reader.onerror = () => {
       showToast('Failed to read the selected image file.', 'error');
