@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Studio Pro — Precision QR Design &amp; Export Suite</title>
+  <meta name="description" content="Create, customize, and export scannable high-resolution PNG and vector SVG QR codes with live preview, templates, and local design management." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/dashboard.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+
+  <!-- Client-side Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.8.4/lib/qr-code-styling.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-route="dashboard">
+          <div class="brand-mark" aria-hidden="true">
+            <img src="./favicon.svg" alt="" width="28" height="28" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">QR Studio</span>
+            <span class="brand-badge">PRO</span>
+          </div>
+        </a>
+        <button
+          type="button"
+          class="icon-btn sidebar-collapse-btn"
+          id="sidebar-collapse-btn"
+          aria-label="Toggle sidebar"
+          title="Collapse sidebar (Ctrl+B)"
+        >
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-label">Workspace</span>
+          <a href="#dashboard" class="nav-item active" data-route="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="#create" class="nav-item" data-route="create">
+            <i data-lucide="qr-code"></i>
+            <span class="nav-label">Create QR Code</span>
+          </a>
+          <a href="#designs" class="nav-item" data-route="designs">
+            <i data-lucide="folder-kanban"></i>
+            <span class="nav-label">My QR Designs</span>
+            <span class="nav-count" id="nav-designs-count">0</span>
+          </a>
+          <a href="#templates" class="nav-item" data-route="templates">
+            <i data-lucide="sparkles"></i>
+            <span class="nav-label">QR Templates</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-label">System</span>
+          <a href="#settings" class="nav-item" data-route="settings">
+            <i data-lucide="settings"></i>
+            <span class="nav-label">Settings</span>
+          </a>
+          <a href="#help" class="nav-item" data-route="help">
+            <i data-lucide="book-open"></i>
+            <span class="nav-label">Help &amp; Docs</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-pill" id="sidebar-storage-pill" title="Browser LocalStorage usage">
+          <div class="storage-pill-header">
+            <span class="storage-pill-label">Local Workspace</span>
+            <span class="storage-pill-value" id="storage-usage-text">0 KB</span>
+          </div>
+          <div class="storage-bar">
+            <div class="storage-bar-fill" id="storage-bar-fill" style="width: 2%;"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+      <!-- Top Navigation -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+          >
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="page-heading">
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <span class="page-subtitle" id="page-subtitle">Overview of your local QR workspace</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="global-search" role="search">
+            <i data-lucide="search" class="search-icon"></i>
+            <input
+              type="search"
+              id="global-search-input"
+              class="search-input"
+              placeholder="Search saved designs or templates..."
+              aria-label="Search saved designs or templates"
+              autocomplete="off"
+            />
+            <kbd class="search-kbd">/</kbd>
+            <div class="search-dropdown hidden" id="global-search-dropdown" role="listbox"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-primary btn-sm topbar-create-btn" id="topbar-quick-create">
+            <i data-lucide="plus"></i>
+            <span>New QR</span>
+          </button>
+
+          <div class="popover-anchor">
+            <button
+              type="button"
+              class="icon-btn"
+              id="notifications-btn"
+              aria-label="Notifications"
+              aria-expanded="false"
+            >
+              <i data-lucide="bell"></i>
+              <span class="notification-dot" id="notification-dot"></span>
+            </button>
+            <div class="popover-panel hidden" id="notifications-panel" role="region" aria-label="Notifications">
+              <div class="popover-header">
+                <span>Workspace Activity</span>
+                <button type="button" class="text-btn" id="clear-notifications-btn">Mark read</button>
+              </div>
+              <div class="popover-body" id="notifications-list"></div>
+            </div>
+          </div>
+
+          <div class="popover-anchor">
+            <button
+              type="button"
+              class="profile-chip"
+              id="profile-btn"
+              aria-label="Workspace profile"
+              aria-expanded="false"
+            >
+              <span class="avatar" aria-hidden="true">QS</span>
+              <span class="profile-meta">
+                <span class="profile-name">Studio Local</span>
+                <span class="profile-role">Offline Pro</span>
+              </span>
+              <i data-lucide="chevron-down" class="profile-chevron"></i>
+            </button>
+            <div class="popover-panel hidden" id="profile-panel" role="region" aria-label="Profile menu">
+              <div class="profile-panel-header">
+                <strong>QR Code Studio Pro</strong>
+                <span>Client-side Workspace &bull; LocalStorage</span>
+              </div>
+              <div class="profile-panel-actions">
+                <button type="button" class="menu-action" data-route-jump="create">
+                  <i data-lucide="qr-code"></i>
+                  <span>Create New QR</span>
+                </button>
+                <button type="button" class="menu-action" data-route-jump="designs">
+                  <i data-lucide="folder-kanban"></i>
+                  <span>Manage Designs</span>
+                </button>
+                <button type="button" class="menu-action" data-route-jump="settings">
+                  <i data-lucide="settings"></i>
+                  <span>Preferences</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Route Views Container -->
+      <main class="workspace-content" id="workspace-content">
+        <!-- View: Dashboard -->
+        <section class="view active" id="view-dashboard" data-view="dashboard" aria-labelledby="page-title"></section>
+
+        <!-- View: Create QR Code -->
+        <section class="view" id="view-create" data-view="create" aria-label="QR Code Studio Editor">
+          <div class="studio-grid">
+            <!-- Column 1: QR Type & Content -->
+            <div class="card studio-panel" id="studio-content-panel">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">1. Type &amp; Content</h2>
+                  <p class="card-desc">Choose a payload format and enter your data</p>
+                </div>
+                <span class="badge badge-purple" id="active-type-badge">URL</span>
+              </div>
+              <div class="card-body">
+                <div class="qr-type-grid" id="qr-type-selector" role="tablist" aria-label="QR Code Types"></div>
+                <form id="qr-content-form" class="qr-content-form" novalidate></form>
+              </div>
+            </div>
+
+            <!-- Column 2: Customization Controls -->
+            <div class="card studio-panel" id="studio-customizer-panel">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">2. Customize Design</h2>
+                  <p class="card-desc">Colors, patterns, corner eyes, logo &amp; sizing</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-xs" id="reset-customizer-btn" title="Reset styling to defaults">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Reset</span>
+                </button>
+              </div>
+              <div class="card-body" id="customizer-controls"></div>
+            </div>
+
+            <!-- Column 3: Live Preview & Export -->
+            <div class="card studio-panel preview-panel" id="studio-preview-panel">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">3. Live Preview</h2>
+                  <p class="card-desc">Real-time scannable render</p>
+                </div>
+                <span class="scan-status-badge" id="scan-status-badge">
+                  <span class="status-dot"></span>
+                  <span id="scan-status-text">Scan Ready</span>
+                </span>
+              </div>
+              <div class="card-body preview-body">
+                <div class="preview-stage" id="preview-stage">
+                  <div class="qr-canvas-frame" id="qr-preview-container" aria-live="polite"></div>
+                </div>
+
+                <div class="preview-meta-row">
+                  <div class="meta-pill">
+                    <span class="meta-label">Type</span>
+                    <strong id="preview-meta-type">URL</strong>
+                  </div>
+                  <div class="meta-pill">
+                    <span class="meta-label">Size</span>
+                    <strong id="preview-meta-size">300 &times; 300 px</strong>
+                  </div>
+                  <div class="meta-pill">
+                    <span class="meta-label">ECC</span>
+                    <strong id="preview-meta-ecc">Level M</strong>
+                  </div>
+                </div>
+
+                <div class="alert alert-warning hidden" id="scannability-warning" role="alert">
+                  <i data-lucide="alert-triangle"></i>
+                  <span id="scannability-warning-text"></span>
+                </div>
+
+                <div class="preview-actions-stack">
+                  <div class="save-row">
+                    <input
+                      type="text"
+                      id="design-name-input"
+                      class="input"
+                      placeholder="Design name (e.g. Company Website)"
+                      aria-label="Design name"
+                      maxlength="60"
+                    />
+                    <button type="button" class="btn btn-secondary" id="save-design-btn">
+                      <i data-lucide="bookmark-plus"></i>
+                      <span id="save-design-btn-label">Save</span>
+                    </button>
+                  </div>
+
+                  <div class="export-section">
+                    <div class="export-header">
+                      <span class="export-title">Export QR Code</span>
+                      <select id="png-scale-select" class="select select-sm" aria-label="PNG export resolution">
+                        <option value="1">Standard PNG (1x)</option>
+                        <option value="2" selected>High-Res PNG (2x)</option>
+                        <option value="4">Ultra HD PNG (4x)</option>
+                        <option value="custom">Custom Dimension...</option>
+                      </select>
+                    </div>
+                    <div class="custom-export-row hidden" id="custom-export-row">
+                      <label for="custom-export-size" class="sr-only">Custom PNG size in pixels</label>
+                      <input
+                        type="number"
+                        id="custom-export-size"
+                        class="input input-sm"
+                        min="128"
+                        max="4096"
+                        step="32"
+                        value="1024"
+                        placeholder="Width/Height (px)"
+                      />
+                      <span class="unit-tag">px square</span>
+                    </div>
+                    <div class="export-buttons">
+                      <button type="button" class="btn btn-primary" id="download-png-btn">
+                        <i data-lucide="download"></i>
+                        <span>Download PNG</span>
+                      </button>
+                      <button type="button" class="btn btn-outline" id="download-svg-btn">
+                        <i data-lucide="file-code-2"></i>
+                        <span>Download SVG</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: My QR Designs -->
+        <section class="view" id="view-designs" data-view="designs" aria-label="Saved QR Designs"></section>
+
+        <!-- View: QR Templates -->
+        <section class="view" id="view-templates" data-view="templates" aria-label="QR Code Templates"></section>
+
+        <!-- View: Settings -->
+        <section class="view" id="view-settings" data-view="settings" aria-label="Application Settings"></section>
+
+        <!-- View: Help & Docs -->
+        <section class="view" id="view-help" data-view="help" aria-label="Help and Documentation"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation / Prompt Modal -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Confirm Action</h3>
+        <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
