@@ -216,14 +216,38 @@ export function renderTemplatesView(container, onUseTemplate) {
     return matchCat && matchQuery;
   });
 
+  const featured = QR_TEMPLATES[1]; // Company Pitch Deck (Electric Purple-Blue)
+  const popularIds = ['tpl-business-vcard', 'tpl-wifi-guest', 'tpl-social-creator'];
+
   container.innerHTML = `
     <div class="page-section-header">
       <div>
-        <h2>QR Templates</h2>
-        <p>Explore professionally designed QR code presets for different use cases.</p>
+        <h2>Explore QR Templates</h2>
+        <p>Curated, colorful, and ready-to-customize QR code presets for business, events, and creators.</p>
       </div>
       <span class="badge badge-purple">${filtered.length} Presets</span>
     </div>
+
+    ${activeCategory === 'All Templates' && !q ? `
+      <div class="featured-template-banner">
+        <div class="featured-template-info">
+          <span class="badge badge-cyan" style="width:fit-content;">Featured Preset &bull; ${escapeHtml(featured.category)}</span>
+          <h3>${escapeHtml(featured.name)}</h3>
+          <p>${escapeHtml(featured.description)}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" data-use-template="${featured.id}">
+              <i data-lucide="wand-2"></i>
+              <span>Use Featured Template</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-preview-template="${featured.id}">
+              <i data-lucide="eye"></i>
+              <span>Preview</span>
+            </button>
+          </div>
+        </div>
+        <div class="featured-template-qr" id="featured-tpl-thumb"></div>
+      </div>
+    ` : ''}
 
     <div class="view-toolbar">
       <div class="filter-pills" role="tablist" aria-label="Template categories">
@@ -254,7 +278,9 @@ export function renderTemplatesView(container, onUseTemplate) {
       <div class="templates-grid" id="templates-grid">
         ${filtered.map((tpl) => `
           <article class="template-card">
-            <div class="template-thumb" id="tpl-thumb-${tpl.id}"></div>
+            <div class="template-thumb" id="tpl-thumb-${tpl.id}">
+              ${popularIds.includes(tpl.id) ? '<span class="tpl-popular-tag">Popular</span>' : ''}
+            </div>
             <div class="template-card-body">
               <div class="design-card-top">
                 <h3 class="template-card-title">${escapeHtml(tpl.name)}</h3>
@@ -278,6 +304,12 @@ export function renderTemplatesView(container, onUseTemplate) {
   `;
 
   refreshIcons(container);
+
+  const featuredThumb = container.querySelector('#featured-tpl-thumb');
+  if (featuredThumb) {
+    const { payload } = validateAndBuildPayload(featured.type, featured.fields);
+    renderQrToElement(featuredThumb, payload, featured.config, 148);
+  }
 
   // Render real QR previews for each template
   filtered.forEach((tpl) => {

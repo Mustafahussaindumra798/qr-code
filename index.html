@@ -20,6 +20,7 @@
 
   <!-- Client-side Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.8.4/lib/qr-code-styling.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
@@ -35,7 +36,7 @@
             <img src="./favicon.svg" alt="" width="28" height="28" />
           </div>
           <div class="brand-text">
-            <span class="brand-name">QR Studio</span>
+            <span class="brand-name">QR STUDIO</span>
             <span class="brand-badge">PRO</span>
           </div>
         </a>
@@ -59,7 +60,7 @@
           </a>
           <a href="#create" class="nav-item" data-route="create">
             <i data-lucide="qr-code"></i>
-            <span class="nav-label">Create QR Code</span>
+            <span class="nav-label">Create QR</span>
           </a>
           <a href="#designs" class="nav-item" data-route="designs">
             <i data-lucide="folders"></i>
@@ -73,14 +74,18 @@
         </div>
 
         <div class="nav-section">
-          <span class="nav-section-label">Preferences</span>
+          <span class="nav-section-label">Management</span>
+          <a href="#analytics" class="nav-item" data-route="analytics">
+            <i data-lucide="bar-chart-3"></i>
+            <span class="nav-label">Analytics</span>
+          </a>
           <a href="#settings" class="nav-item" data-route="settings">
             <i data-lucide="settings"></i>
             <span class="nav-label">Settings</span>
           </a>
           <a href="#help" class="nav-item" data-route="help">
             <i data-lucide="circle-help"></i>
-            <span class="nav-label">Help &amp; Docs</span>
+            <span class="nav-label">Help Center</span>
           </a>
         </div>
       </nav>
@@ -352,6 +357,9 @@
 
         <!-- View: QR Templates -->
         <section class="view" id="view-templates" data-view="templates" aria-label="QR Code Templates"></section>
+
+        <!-- View: Analytics -->
+        <section class="view" id="view-analytics" data-view="analytics" aria-label="Workspace Analytics"></section>
 
         <!-- View: Settings -->
         <section class="view" id="view-settings" data-view="settings" aria-label="Application Settings"></section>

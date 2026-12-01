@@ -89,6 +89,26 @@ export function refreshIcons(root = document) {
 }
 
 /**
+ * Smoothly animate integer count-up for KPI metric cards
+ */
+export function animateCountUp(el, target, duration = 480) {
+  if (!el) return;
+  const end = Number(target) || 0;
+  if (end === 0 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = String(end);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = String(Math.round(end * eased));
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/**
  * Display a toast notification
  * @param {string} message
  * @param {'info'|'success'|'warning'|'error'} type

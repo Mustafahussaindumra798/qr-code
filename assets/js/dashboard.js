@@ -1,54 +1,56 @@
 /**
- * Dashboard View — Redesigned Executive SaaS Overview
+ * Dashboard View — Premium SaaS Overview with Animated Stats, Chart.js Analytics & Activity Timeline
  */
 
+import { renderAnalyticsCharts } from './analytics.js';
 import { renderQrToElement } from './qr-generator.js';
 import { getQrTypeMeta, QR_TYPES, validateAndBuildPayload } from './qr-types.js';
-import { getDesigns } from './storage.js';
+import { getDesigns, getNotifications } from './storage.js';
 import { QR_TEMPLATES } from './templates.js';
-import { escapeHtml, formatDate, refreshIcons } from './utils.js';
+import { animateCountUp, escapeHtml, formatDate, refreshIcons } from './utils.js';
 
 const QUICK_CREATE_CARDS = [
   {
     type: 'url',
     title: 'Website QR',
-    desc: 'Link to any URL, landing page, or portfolio.',
+    desc: 'Link to any URL, product, or landing page.',
     icon: 'globe',
-    accent: 'purple',
-  },
-  {
-    type: 'text',
-    title: 'Text QR',
-    desc: 'Encode plain or multi-line offline messages.',
-    icon: 'file-text',
-    accent: 'cyan',
+    gradClass: 'grad-pb',
   },
   {
     type: 'wifi',
     title: 'Wi-Fi QR',
-    desc: 'Let guests connect without typing passwords.',
+    desc: 'Connect guests to Wi-Fi without typing passwords.',
     icon: 'wifi',
-    accent: 'green',
+    gradClass: 'grad-bc',
   },
   {
     type: 'vcard',
-    title: 'vCard QR',
-    desc: 'Share digital contact cards to any phone.',
+    title: 'Business Card QR',
+    desc: 'Share contact details directly to phone contacts.',
     icon: 'contact',
-    accent: 'amber',
+    gradClass: 'grad-ec',
+  },
+  {
+    type: 'text',
+    title: 'Text QR',
+    desc: 'Encode offline notes, codes, or multi-line text.',
+    icon: 'file-text',
+    gradClass: 'grad-op',
   },
 ];
 
 export function renderDashboardView(
   container,
-  { onQuickCreate, onQuickCreateType, onOpenDesign, onViewAllDesigns, onBrowseTemplates, onUseTemplate }
+  { onQuickCreate, onQuickCreateType, onOpenDesign, onViewAllDesigns, onBrowseTemplates, onViewAnalytics }
 ) {
   if (!container) return;
 
   const designs = getDesigns();
+  const notifications = getNotifications();
   const totalDesigns = designs.length;
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const recentCount = designs.filter((d) => new Date(d.createdAt).getTime() >= sevenDaysAgo).length;
+  const recentSavedCount = designs.filter((d) => new Date(d.createdAt).getTime() >= sevenDaysAgo).length;
 
   const todayStr = new Intl.DateTimeFormat(undefined, {
     weekday: 'long',
@@ -60,20 +62,20 @@ export function renderDashboardView(
   const recentDesigns = designs.slice(0, 4);
 
   container.innerHTML = `
-    <!-- Top Welcome Header -->
-    <div class="dash-header-bar">
-      <div>
+    <!-- A. Hero Header -->
+    <div class="dash-hero-banner">
+      <div class="dash-hero-content">
         <div class="dash-date-pill">
           <i data-lucide="calendar"></i>
           <span>${escapeHtml(todayStr)}</span>
         </div>
-        <h2 class="dash-welcome-title">Welcome back to QR Studio Pro</h2>
-        <p class="dash-welcome-sub">Manage your saved QR library, launch new designs, or start from curated presets.</p>
+        <h2 class="dash-welcome-title">Welcome to QR Studio</h2>
+        <p class="dash-welcome-sub">Create, customize and manage your QR experiences.</p>
       </div>
       <div class="dash-header-actions">
         <button type="button" class="btn btn-secondary" id="dash-templates-btn">
           <i data-lucide="gallery-vertical"></i>
-          <span>Browse Templates</span>
+          <span>Explore Templates</span>
         </button>
         <button type="button" class="btn btn-primary" id="dash-quick-create-btn">
           <i data-lucide="plus"></i>
@@ -82,57 +84,98 @@ export function renderDashboardView(
       </div>
     </div>
 
-    <!-- 4 Modern Metric Cards -->
+    <!-- B. Animated Gradient Statistics Cards -->
     <div class="stats-grid">
-      <div class="stat-card">
+      <div class="stat-card grad-purple-blue stagger-item">
         <div>
           <div class="stat-label">Total QR Designs</div>
-          <div class="stat-value">${totalDesigns}</div>
-          <div class="stat-sub">Saved in LocalStorage</div>
+          <div class="stat-value" data-count-up="${totalDesigns}">0</div>
+          <div class="stat-sub">All saved workspace items</div>
         </div>
-        <div class="stat-icon"><i data-lucide="folders"></i></div>
+        <div class="stat-icon-grad grad-pb"><i data-lucide="qr-code"></i></div>
       </div>
 
-      <div class="stat-card">
+      <div class="stat-card grad-blue-cyan stagger-item">
         <div>
-          <div class="stat-label">QR Types Available</div>
-          <div class="stat-value">${QR_TYPES.length}</div>
-          <div class="stat-sub">URL, vCard, Wi-Fi &amp; more</div>
+          <div class="stat-label">Saved This Week</div>
+          <div class="stat-value" data-count-up="${recentSavedCount}">0</div>
+          <div class="stat-sub">Last 7 days in LocalStorage</div>
         </div>
-        <div class="stat-icon cyan"><i data-lucide="qr-code"></i></div>
+        <div class="stat-icon-grad grad-bc"><i data-lucide="folders"></i></div>
       </div>
 
-      <div class="stat-card">
+      <div class="stat-card grad-pink-purple stagger-item">
         <div>
-          <div class="stat-label">Recently Saved</div>
-          <div class="stat-value">${recentCount}</div>
-          <div class="stat-sub">Created in last 7 days</div>
+          <div class="stat-label">QR Templates</div>
+          <div class="stat-value" data-count-up="${QR_TEMPLATES.length}">0</div>
+          <div class="stat-sub">Curated across 6 categories</div>
         </div>
-        <div class="stat-icon green"><i data-lucide="clock"></i></div>
+        <div class="stat-icon-grad grad-pp"><i data-lucide="gallery-vertical"></i></div>
       </div>
 
-      <div class="stat-card">
+      <div class="stat-card grad-emerald-cyan stagger-item">
         <div>
-          <div class="stat-label">Available Templates</div>
-          <div class="stat-value">${QR_TEMPLATES.length}</div>
-          <div class="stat-sub">Across 6 use-case categories</div>
+          <div class="stat-label">QR Types</div>
+          <div class="stat-value" data-count-up="${QR_TYPES.length}">0</div>
+          <div class="stat-sub">URL, Wi-Fi, vCard &amp; more</div>
         </div>
-        <div class="stat-icon amber"><i data-lucide="gallery-vertical"></i></div>
+        <div class="stat-icon-grad grad-ec"><i data-lucide="layers"></i></div>
       </div>
     </div>
 
-    <!-- Quick Create Shortcut Cards -->
+    <!-- C. Analytics Section (Charts) -->
+    <div class="analytics-charts-grid" style="margin-bottom: 20px;">
+      <div class="card chart-card chart-span-2">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">QR Creation Activity</h3>
+            <p class="card-desc">7-day creation volume from your local workspace</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge ${totalDesigns === 0 ? 'badge-purple' : 'badge-cyan'}">
+              ${totalDesigns === 0 ? 'Demo Preview' : 'Live Local Data'}
+            </span>
+            <button type="button" class="btn btn-ghost btn-xs" id="dash-analytics-btn">Full Analytics</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="dash-line-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">QR Type Distribution</h3>
+            <p class="card-desc">Real saved-design breakdown</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap doughnut-wrap">
+            <canvas id="dash-doughnut-chart"></canvas>
+            <div class="doughnut-center">
+              <strong id="dash-doughnut-total">${totalDesigns}</strong>
+              <span>Total</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. Quick Create Section -->
     <div class="dash-section">
       <div class="dash-section-head">
         <div>
           <h3 class="dash-section-title">Quick Create</h3>
-          <p class="dash-section-desc">Jump straight into the studio with a pre-selected format</p>
+          <p class="dash-section-desc">Jump straight into the Creative Studio with a preset format</p>
         </div>
       </div>
       <div class="quick-create-grid">
         ${QUICK_CREATE_CARDS.map((card) => `
-          <button type="button" class="quick-create-card" data-quick-type="${card.type}">
-            <div class="qc-icon ${card.accent}">
+          <button type="button" class="quick-create-card stagger-item" data-quick-type="${card.type}">
+            <div class="stat-icon-grad ${card.gradClass}">
               <i data-lucide="${card.icon}"></i>
             </div>
             <div class="qc-body">
@@ -148,68 +191,129 @@ export function renderDashboardView(
       </div>
     </div>
 
-    <!-- Recent Designs Section -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h3 class="card-title">Recent Designs</h3>
-          <p class="card-desc">Your latest QR codes saved in this workspace</p>
+    <!-- E. Recent QR Designs & F. Design Activity + Timeline -->
+    <div class="dashboard-split">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Recent QR Designs</h3>
+            <p class="card-desc">Your latest saved QR configurations</p>
+          </div>
+          ${totalDesigns > 0 ? '<button type="button" class="btn btn-ghost btn-xs" id="dash-view-all-btn">View All</button>' : ''}
         </div>
-        ${totalDesigns > 0 ? '<button type="button" class="btn btn-ghost btn-xs" id="dash-view-all-btn">View All Library</button>' : ''}
-      </div>
-      <div class="card-body">
-        ${recentDesigns.length === 0 ? `
-          <div class="empty-state-graphic">
-            <div class="css-qr-illustration" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span>
-              <span></span>
+        <div class="card-body">
+          ${recentDesigns.length === 0 ? `
+            <div class="empty-state-graphic">
+              <div class="css-qr-illustration" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+                <span></span>
+              </div>
+              <h4 class="empty-title">Your QR design library is empty</h4>
+              <p class="empty-desc">Create your first custom QR code with brand colors, patterns, and logos, then save it here for instant reuse.</p>
+              <button type="button" class="btn btn-primary" id="dash-empty-create-btn">
+                <i data-lucide="plus"></i>
+                <span>Create Your First QR</span>
+              </button>
             </div>
-            <h4 class="empty-title">Your QR design library is empty</h4>
-            <p class="empty-desc">Create your first custom QR code with brand colors, patterns, and logos, then save it here for instant reuse.</p>
-            <button type="button" class="btn btn-primary" id="dash-empty-create-btn">
-              <i data-lucide="plus"></i>
-              <span>Create Your First QR</span>
-            </button>
-          </div>
-        ` : `
-          <div class="designs-grid">
-            ${recentDesigns.map((d) => `
-              <article class="design-card">
-                <div class="design-thumb" id="dash-thumb-${d.id}"></div>
-                <div class="design-card-body">
-                  <div class="design-card-top">
-                    <h4 class="design-card-title">${escapeHtml(d.name)}</h4>
-                    <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(d.type).label)}</span>
+          ` : `
+            <div class="designs-grid" style="grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));">
+              ${recentDesigns.map((d) => `
+                <article class="design-card">
+                  <div class="design-thumb" id="dash-thumb-${d.id}" style="height:145px;"></div>
+                  <div class="design-card-body">
+                    <div class="design-card-top">
+                      <h4 class="design-card-title">${escapeHtml(d.name)}</h4>
+                      <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(d.type).label)}</span>
+                    </div>
+                    <div class="design-card-date">${formatDate(d.createdAt)}</div>
+                    <div class="design-card-actions">
+                      <button type="button" class="btn btn-primary btn-xs" data-dash-open="${d.id}">
+                        <i data-lucide="pencil"></i>
+                        <span>Open in Studio</span>
+                      </button>
+                    </div>
                   </div>
-                  <div class="design-card-date">Created ${formatDate(d.createdAt)}</div>
-                  <div class="design-card-actions">
-                    <button type="button" class="btn btn-primary btn-xs" data-dash-open="${d.id}">
-                      <i data-lucide="pencil"></i>
-                      <span>Open in Studio</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            `).join('')}
+                </article>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Design Activity</h3>
+              <p class="card-desc">Saved QR codes by format</p>
+            </div>
           </div>
-        `}
+          <div class="card-body">
+            <div class="chart-wrap" style="height:175px;">
+              <canvas id="dash-bar-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Recent Activity</h3>
+              <p class="card-desc">Real workspace events</p>
+            </div>
+          </div>
+          <div class="card-body">
+            ${notifications.length === 0 ? `
+              <div class="empty-state" style="padding: 20px 12px;">
+                <div class="empty-icon"><i data-lucide="activity"></i></div>
+                <h4 class="empty-title">No recent events</h4>
+                <p class="empty-desc">Save or export a QR code to see your timeline here.</p>
+              </div>
+            ` : `
+              <div class="activity-timeline">
+                ${notifications.slice(0, 4).map((n) => `
+                  <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div>
+                      <div class="timeline-text">${escapeHtml(n.message)}</div>
+                      <div class="timeline-time">${formatDate(n.time)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
       </div>
     </div>
   `;
 
   refreshIcons(container);
 
+  // Count-up animation for all 4 stat cards
+  container.querySelectorAll('[data-count-up]').forEach((el) => animateCountUp(el, el.dataset.countUp));
+
+  // Render Chart.js charts
+  renderAnalyticsCharts({
+    lineCanvas: container.querySelector('#dash-line-chart'),
+    doughnutCanvas: container.querySelector('#dash-doughnut-chart'),
+    barCanvas: container.querySelector('#dash-bar-chart'),
+    centerTotalEl: container.querySelector('#dash-doughnut-total'),
+  });
+
+  // Render real QR thumbnails
   recentDesigns.forEach((d) => {
     const thumb = container.querySelector(`#dash-thumb-${d.id}`);
     const { payload } = validateAndBuildPayload(d.type, d.fields);
-    renderQrToElement(thumb, payload, d.config, 140);
+    renderQrToElement(thumb, payload, d.config, 120);
   });
 
   container.querySelector('#dash-quick-create-btn')?.addEventListener('click', onQuickCreate);
   container.querySelector('#dash-empty-create-btn')?.addEventListener('click', onQuickCreate);
   container.querySelector('#dash-templates-btn')?.addEventListener('click', onBrowseTemplates);
   container.querySelector('#dash-view-all-btn')?.addEventListener('click', onViewAllDesigns);
+  container.querySelector('#dash-analytics-btn')?.addEventListener('click', onViewAnalytics);
 
   container.querySelectorAll('[data-quick-type]').forEach((btn) => {
     btn.addEventListener('click', () => onQuickCreateType?.(btn.dataset.quickType));

@@ -17,7 +17,11 @@ const ROUTE_META = {
   },
   templates: {
     title: 'QR Templates',
-    subtitle: 'Ready-to-use presets across 6 categories',
+    subtitle: 'Explore curated QR presets across 6 categories',
+  },
+  analytics: {
+    title: 'Analytics',
+    subtitle: 'Local workspace creation insights & distribution',
   },
   settings: {
     title: 'Settings',

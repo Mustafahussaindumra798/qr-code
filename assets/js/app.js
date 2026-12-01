@@ -2,6 +2,7 @@
  * QR Code Studio Pro — Main Application Controller
  */
 
+import { renderAnalyticsView } from './analytics.js';
 import { renderDashboardView } from './dashboard.js';
 import { renderCustomizer } from './qr-customizer.js';
 import { exportQrCode } from './qr-export.js';
@@ -66,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
       renderDesignsView();
     } else if (route === 'templates') {
       renderTemplates();
+    } else if (route === 'analytics') {
+      renderAnalytics();
     } else if (route === 'settings') {
       renderSettingsView();
     } else if (route === 'help') {
@@ -832,7 +835,17 @@ function renderDashboard() {
     onOpenDesign: loadDesignIntoStudio,
     onViewAllDesigns: () => router.navigate('designs'),
     onBrowseTemplates: () => router.navigate('templates'),
+    onViewAnalytics: () => router.navigate('analytics'),
     onUseTemplate: applyTemplate,
+  });
+}
+
+function renderAnalytics() {
+  renderAnalyticsView(document.getElementById('view-analytics'), {
+    onCreateNew: () => {
+      resetEditorToNew();
+      router.navigate('create');
+    },
   });
 }
 

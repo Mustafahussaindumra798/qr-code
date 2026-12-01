@@ -22,6 +22,14 @@
 }
 
 @media (max-width: 1024px) {
+  .analytics-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-span-2 {
+    grid-column: auto;
+  }
+
   .quick-create-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -106,6 +114,8 @@
   }
 
   .dash-header-bar,
+  .dash-hero-banner,
+  .featured-template-banner,
   .page-section-header {
     flex-direction: column;
     align-items: flex-start;
