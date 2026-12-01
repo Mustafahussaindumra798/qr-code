@@ -1,4 +1,4 @@
-# robots.txt for QR Code Studio Pro by CloudSurfai
+# robots.txt for QR Code Studio Pro by Cloudexify
 # Allow all search engines and AI crawlers
 
 User-agent: *

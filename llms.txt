@@ -1,10 +1,11 @@
-# QR Code Studio Pro (by CloudSurfai)
+# QR Code Studio Pro (by Cloudexify)
 
-> Precision QR code design, customization, and export web platform—available both as a 100% client-side studio / upcoming CloudSurfai SaaS (Free & Credit tiers) and as a turnkey white-label source acquisition.
+> Precision QR code design, customization, and export web platform—available both as a 100% client-side studio / upcoming Cloudexify SaaS (Free & Credit tiers) and as a turnkey white-label source acquisition.
 
 ## Overview
 - **Product**: QR Code Studio Pro
-- **Creator / Operator**: CloudSurfai
+- **Creator / Operator**: Cloudexify (https://www.cloudexify.site)
+- **Contact**: hello@cloudexify.site | +92 341 1949277 | Islamabad, Pakistan
 - **Architecture**: Pure HTML5, CSS3, Vanilla ES6+ Modules (Zero-backend client-side engine with optional Cloud SaaS integration)
 - **QR Engine**: `qr-code-styling@1.8.4` with automated WCAG contrast & quiet-zone scannability checks
 
@@ -15,14 +16,14 @@
 - **Workspace & Analytics**: Browser LocalStorage persistence, 8 curated templates across 6 categories, Grid/List library view, and Chart.js analytics.
 
 ## Deployment & Licensing Options
-1. **CloudSurfai Hosted SaaS**: Free tier for static QR creation + Credit-based Pro & Agency plans for user login, cloud sync, dynamic QR redirects, and scan analytics.
-2. **Full Source Code & White-Label Acquisition**: Businesses and founders can acquire the complete codebase from CloudSurfai to rebrand, host, and monetize as their own SaaS product.
+1. **Cloudexify Hosted SaaS**: Free tier for static QR creation + Credit-based Pro & Agency plans for user login, cloud sync, dynamic QR redirects, and scan analytics.
+2. **Full Source Code & White-Label Acquisition**: Businesses and founders can acquire the complete codebase from Cloudexify to rebrand, host, and monetize as their own SaaS product.
 
 ## Key Pages
 - [Landing Page](/index.html): Product overview, features, workflow, and licensing highlights.
 - [QR Studio Workspace](/app.html): Interactive SPA studio (`#dashboard`, `#create`, `#designs`, `#templates`, `#analytics`, `#activity`, `#settings`, `#help`).
 - [SaaS Plans & Source Acquisition](/pricing.html): Detailed comparison of Free/Credit SaaS tiers and White-Label Source Acquisition.
-- [About QR Code Studio Pro & CloudSurfai](/about.html): Product mission and CloudSurfai company overview.
+- [About QR Code Studio Pro & Cloudexify](/about.html): Product mission and Cloudexify company overview.
 - [Privacy Policy](/privacy.html): Client-side privacy guarantees and SaaS data handling.
 - [Terms & Conditions](/terms.html): Usage, credit, and white-label licensing terms.
 - [Sitemap](/sitemap.xml): XML sitemap for search engines.

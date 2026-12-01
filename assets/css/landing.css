@@ -471,7 +471,7 @@ html.light .landing-hero {
   gap: 12px;
 }
 
-.cloudsurfai-credit {
+.cloudexify-credit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -479,7 +479,7 @@ html.light .landing-hero {
   color: var(--text-secondary);
 }
 
-.cloudsurfai-credit strong {
+.cloudexify-credit strong {
   color: var(--accent-primary);
 }
 
