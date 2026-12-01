@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   defaultBgColor: '#FFFFFF',
   defaultSize: 300,
   defaultExportFormat: 'png',
+  theme: 'dark',       // 'dark' | 'light'
+  density: 'comfortable', // 'comfortable' | 'compact'
 };
 
 function safeRead(key, fallback) {
@@ -120,6 +122,23 @@ export function renameDesign(id, newName) {
   item.name = newName.trim();
   item.updatedAt = new Date().toISOString();
   return safeWrite(KEYS.DESIGNS, designs);
+}
+
+export function duplicateDesign(id) {
+  const designs = getDesigns();
+  const source = designs.find((d) => d.id === id);
+  if (!source) return { ok: false, error: 'Design not found.' };
+  const now = new Date().toISOString();
+  const copy = {
+    ...JSON.parse(JSON.stringify(source)),
+    id: generateId('qr'),
+    name: `${source.name} (Copy)`,
+    createdAt: now,
+    updatedAt: now,
+  };
+  designs.unshift(copy);
+  const res = safeWrite(KEYS.DESIGNS, designs);
+  return { ...res, design: copy };
 }
 
 export function deleteDesign(id) {

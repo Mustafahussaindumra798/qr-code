@@ -387,8 +387,22 @@
 
 .preview-meta-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.meta-colors-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  display: inline-block;
 }
 
 .meta-pill {
@@ -814,6 +828,171 @@
   background: linear-gradient(180deg, #9466FF 0%, #7C3AED 100%);
   border-color: rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
+}
+
+/* Toolbar Search, Sort & View Switch */
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar-search {
+  position: relative;
+  min-width: 210px;
+}
+
+.toolbar-search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.toolbar-search .input-sm {
+  padding-left: 30px;
+}
+
+.view-switch {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.view-switch-btn {
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+}
+
+.view-switch-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.view-switch-btn.active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* List View for My QR Designs */
+.designs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.design-list-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color var(--transition-fast);
+}
+
+.design-list-row:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+}
+
+.design-list-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.design-list-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.design-list-thumb canvas,
+.design-list-thumb svg {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.design-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Help Accordion */
+.accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.accordion-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.accordion-trigger {
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.accordion-trigger svg {
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+  transition: transform var(--transition-fast);
+}
+
+.accordion-item.open .accordion-trigger svg {
+  transform: rotate(180deg);
+  color: var(--accent-primary);
+}
+
+.accordion-panel {
+  display: none;
+  padding: 0 14px 13px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.accordion-item.open .accordion-panel {
+  display: block;
 }
 
 /* Settings & Help */

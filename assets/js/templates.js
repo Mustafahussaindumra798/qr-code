@@ -200,13 +200,21 @@ export const QR_TEMPLATES = [
 ];
 
 let activeCategory = 'All';
+let searchQuery = '';
 
 export function renderTemplatesView(container, onUseTemplate) {
   if (!container) return;
 
-  const filtered = activeCategory === 'All'
-    ? QR_TEMPLATES
-    : QR_TEMPLATES.filter((t) => t.category === activeCategory);
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = QR_TEMPLATES.filter((t) => {
+    const matchCat = activeCategory === 'All' || t.category === activeCategory;
+    const matchQuery =
+      !q ||
+      t.name.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q);
+    return matchCat && matchQuery;
+  });
 
   container.innerHTML = `
     <div class="view-toolbar">
@@ -217,29 +225,46 @@ export function renderTemplatesView(container, onUseTemplate) {
           </button>
         `).join('')}
       </div>
-      <span class="badge badge-neutral">${filtered.length} templates</span>
+      <div class="toolbar-controls">
+        <div class="toolbar-search">
+          <i data-lucide="search"></i>
+          <input type="search" id="tpl-search-input" class="input input-sm" value="${escapeHtml(searchQuery)}" placeholder="Search templates..." aria-label="Search templates" />
+        </div>
+        <span class="badge badge-neutral">${filtered.length} templates</span>
+      </div>
     </div>
 
-    <div class="templates-grid" id="templates-grid">
-      ${filtered.map((tpl) => `
-        <article class="template-card">
-          <div class="template-thumb" id="tpl-thumb-${tpl.id}"></div>
-          <div class="template-card-body">
-            <div class="design-card-top">
-              <h3 class="template-card-title">${escapeHtml(tpl.name)}</h3>
-              <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
+    ${filtered.length === 0 ? `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-icon"><i data-lucide="search-x"></i></div>
+          <h3 class="empty-title">No matching templates</h3>
+          <p class="empty-desc">Try clearing your search keyword or switching to the All category.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="tpl-clear-filters-btn">Reset Filters</button>
+        </div>
+      </div>
+    ` : `
+      <div class="templates-grid" id="templates-grid">
+        ${filtered.map((tpl) => `
+          <article class="template-card">
+            <div class="template-thumb" id="tpl-thumb-${tpl.id}"></div>
+            <div class="template-card-body">
+              <div class="design-card-top">
+                <h3 class="template-card-title">${escapeHtml(tpl.name)}</h3>
+                <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
+              </div>
+              <p class="template-card-desc">${escapeHtml(tpl.description)}</p>
+              <div class="design-card-actions">
+                <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
+                  <i data-lucide="wand-2"></i>
+                  <span>Use Template</span>
+                </button>
+              </div>
             </div>
-            <p class="template-card-desc">${escapeHtml(tpl.description)}</p>
-            <div class="design-card-actions">
-              <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
-                <i data-lucide="wand-2"></i>
-                <span>Use Template</span>
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join('')}
-    </div>
+          </article>
+        `).join('')}
+      </div>
+    `}
   `;
 
   refreshIcons(container);
@@ -249,6 +274,24 @@ export function renderTemplatesView(container, onUseTemplate) {
     const thumb = container.querySelector(`#tpl-thumb-${tpl.id}`);
     const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
     renderQrToElement(thumb, payload, tpl.config, 140);
+  });
+
+  // Search input
+  const searchEl = container.querySelector('#tpl-search-input');
+  searchEl?.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderTemplatesView(container, onUseTemplate);
+    const nextInput = container.querySelector('#tpl-search-input');
+    if (nextInput) {
+      nextInput.focus();
+      nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+    }
+  });
+
+  container.querySelector('#tpl-clear-filters-btn')?.addEventListener('click', () => {
+    activeCategory = 'All';
+    searchQuery = '';
+    renderTemplatesView(container, onUseTemplate);
   });
 
   // Category filter clicks

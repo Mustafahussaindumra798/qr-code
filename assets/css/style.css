@@ -56,6 +56,99 @@
   --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Light Theme Mode */
+html.light {
+  --bg-app: #F3F5F9;
+  --bg-sidebar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --bg-input: #F8FAFC;
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.17);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --accent-primary-soft: rgba(139, 92, 246, 0.12);
+  --accent-secondary-soft: rgba(6, 182, 212, 0.12);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.14);
+}
+
+html.light body {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(139, 92, 246, 0.07), transparent 65%),
+    radial-gradient(ellipse 40% 30% at 90% 0%, rgba(34, 211, 238, 0.05), transparent 60%);
+}
+
+html.light .topbar {
+  background-color: rgba(248, 250, 252, 0.85);
+}
+
+html.light .search-input {
+  background-color: #FFFFFF;
+}
+
+html.light .brand-badge {
+  color: #6D28D9;
+}
+
+html.light .nav-item.active svg {
+  color: #7C3AED;
+}
+
+html.light .step-index {
+  color: #6D28D9;
+}
+
+html.light .badge-purple {
+  color: #6D28D9;
+}
+
+html.light .badge-cyan {
+  color: #0E7490;
+}
+
+html.light .scan-status-badge {
+  color: #047857;
+}
+
+html.light .scan-status-badge.is-warning {
+  color: #B45309;
+}
+
+html.light .alert-warning {
+  color: #92400E;
+}
+
+html.light .preview-stage,
+html.light .design-thumb,
+html.light .template-thumb {
+  background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.08), transparent 70%), #F1F5F9;
+}
+
+html.light .quick-launch-panel {
+  background: rgba(248, 250, 252, 0.9);
+}
+
+/* Compact Density Mode */
+html.compact .card-header {
+  padding: 12px 16px;
+}
+
+html.compact .card-body {
+  padding: 15px 16px;
+}
+
+html.compact .workspace-content {
+  padding: 18px 20px 28px;
+}
+
 *,
 *::before,
 *::after {

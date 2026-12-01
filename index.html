@@ -134,6 +134,16 @@
         </div>
 
         <div class="topbar-right">
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle-btn"
+            aria-label="Toggle light or dark mode"
+            title="Toggle Light / Dark Mode"
+          >
+            <i data-lucide="sun" id="theme-toggle-icon"></i>
+          </button>
+
           <button type="button" class="btn btn-primary btn-sm topbar-create-btn" id="topbar-quick-create">
             <i data-lucide="plus"></i>
             <span>New QR</span>
@@ -284,6 +294,13 @@
                   <div class="meta-pill">
                     <span class="meta-label">ECC</span>
                     <strong id="preview-meta-ecc">Level M</strong>
+                  </div>
+                  <div class="meta-pill">
+                    <span class="meta-label">Colors</span>
+                    <strong id="preview-meta-colors" class="meta-colors-row">
+                      <span class="mini-dot" id="meta-fg-dot"></span>
+                      <span class="mini-dot" id="meta-bg-dot"></span>
+                    </strong>
                   </div>
                 </div>
 

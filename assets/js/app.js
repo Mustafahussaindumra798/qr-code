@@ -11,6 +11,7 @@ import { initRouter } from './router.js';
 import {
   clearAllDesigns,
   deleteDesign,
+  duplicateDesign,
   getDesigns,
   getNotifications,
   getSettings,
@@ -35,6 +36,9 @@ const state = {
   editingDesignName: '',
   lastValidPayload: QR_TYPES[0].defaults.url,
   designsFilter: 'all',
+  designsSearch: '',
+  designsSort: 'newest',
+  designsViewMode: 'grid',
 };
 
 let router = null;
@@ -44,6 +48,8 @@ let router = null;
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyAppearanceSettings();
+  initThemeToggle();
   initSidebar();
   initPopovers();
   initGlobalSearch();
@@ -74,6 +80,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
   refreshIcons();
 });
+
+/* ==========================================================================
+   Theme & Appearance Toggle
+   ========================================================================== */
+
+function applyAppearanceSettings() {
+  const { theme, density } = getSettings();
+  const root = document.documentElement;
+  const isLight = theme === 'light';
+  root.classList.toggle('light', isLight);
+  root.classList.toggle('dark', !isLight);
+  root.classList.toggle('compact', density === 'compact');
+
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) {
+    btn.innerHTML = `<i data-lucide="${isLight ? 'moon' : 'sun'}"></i>`;
+    btn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+    refreshIcons(btn);
+  }
+}
+
+function initThemeToggle() {
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+    const current = getSettings();
+    const nextTheme = current.theme === 'light' ? 'dark' : 'light';
+    saveSettings({ ...current, theme: nextTheme });
+    applyAppearanceSettings();
+    // Sync Settings page radio/select if currently open
+    const themeSelect = document.getElementById('set-theme-mode');
+    if (themeSelect) themeSelect.value = nextTheme;
+    showToast(`Switched to ${nextTheme === 'light' ? 'Light' : 'Dark'} mode.`, 'info');
+  });
+}
 
 /* ==========================================================================
    Sidebar, Topbar & Global Indicators
@@ -654,6 +693,19 @@ function updateLivePreview() {
   document.getElementById('preview-meta-size').textContent = `${state.config.size} × ${state.config.size} px`;
   document.getElementById('preview-meta-ecc').textContent = `Level ${ecc}`;
 
+  const fgDot = document.getElementById('meta-fg-dot');
+  const bgDot = document.getElementById('meta-bg-dot');
+  if (fgDot) {
+    fgDot.style.background = state.config.useGradient
+      ? `linear-gradient(135deg, ${state.config.gradientStart}, ${state.config.gradientEnd})`
+      : state.config.fgColor;
+  }
+  if (bgDot) {
+    bgDot.style.background = state.config.bgTransparent
+      ? 'repeating-conic-gradient(#475569 0% 25%, #1E293B 0% 50%) 50% / 8px 8px'
+      : state.config.bgColor;
+  }
+
   // Scannability evaluation
   const scanCheck = evaluateScannability(state.config);
   const badge = document.getElementById('scan-status-badge');
@@ -785,9 +837,19 @@ function renderDesignsView() {
   if (!container) return;
 
   const allDesigns = getDesigns();
-  const filtered = state.designsFilter === 'all'
-    ? allDesigns
-    : allDesigns.filter((d) => d.type === state.designsFilter);
+  const q = state.designsSearch.trim().toLowerCase();
+
+  const filtered = allDesigns
+    .filter((d) => {
+      const matchType = state.designsFilter === 'all' || d.type === state.designsFilter;
+      const matchQuery = !q || d.name.toLowerCase().includes(q) || getQrTypeMeta(d.type).label.toLowerCase().includes(q);
+      return matchType && matchQuery;
+    })
+    .sort((a, b) => {
+      if (state.designsSort === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+      if (state.designsSort === 'name') return a.name.localeCompare(b.name);
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
 
   container.innerHTML = `
     <div class="view-toolbar">
@@ -805,23 +867,87 @@ function renderDesignsView() {
           `;
         }).join('')}
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="designs-new-btn">
-        <i data-lucide="plus"></i>
-        <span>New QR Design</span>
-      </button>
+
+      <div class="toolbar-controls">
+        <div class="toolbar-search">
+          <i data-lucide="search"></i>
+          <input type="search" id="designs-search-input" class="input input-sm" value="${escapeHtml(state.designsSearch)}" placeholder="Search designs..." aria-label="Search saved designs" />
+        </div>
+        <select id="designs-sort-select" class="select select-sm" style="width:auto;" aria-label="Sort designs">
+          <option value="newest" ${state.designsSort === 'newest' ? 'selected' : ''}>Newest first</option>
+          <option value="oldest" ${state.designsSort === 'oldest' ? 'selected' : ''}>Oldest first</option>
+          <option value="name" ${state.designsSort === 'name' ? 'selected' : ''}>Name A–Z</option>
+        </select>
+        <div class="view-switch" role="group" aria-label="View mode">
+          <button type="button" class="view-switch-btn ${state.designsViewMode === 'grid' ? 'active' : ''}" data-designs-view="grid" title="Grid view" aria-label="Grid view">
+            <i data-lucide="layout-grid"></i>
+          </button>
+          <button type="button" class="view-switch-btn ${state.designsViewMode === 'list' ? 'active' : ''}" data-designs-view="list" title="List view" aria-label="List view">
+            <i data-lucide="list"></i>
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="designs-new-btn">
+          <i data-lucide="plus"></i>
+          <span>New QR</span>
+        </button>
+      </div>
     </div>
 
-    ${filtered.length === 0 ? `
+    ${allDesigns.length === 0 ? `
       <div class="card">
         <div class="empty-state">
           <div class="empty-icon"><i data-lucide="folder-open"></i></div>
-          <h3 class="empty-title">No saved QR designs</h3>
-          <p class="empty-desc">Create a QR code in the Studio and click Save to store it here for instant reopening, renaming, and exporting.</p>
+          <h3 class="empty-title">No saved QR designs yet</h3>
+          <p class="empty-desc">Create a QR code in the Studio and click Save to store it here for instant reopening, duplicating, and exporting.</p>
           <button type="button" class="btn btn-primary btn-sm" id="designs-empty-btn">
             <i data-lucide="plus"></i>
             <span>Create QR Code</span>
           </button>
         </div>
+      </div>
+    ` : filtered.length === 0 ? `
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-icon"><i data-lucide="search-x"></i></div>
+          <h3 class="empty-title">No matching designs</h3>
+          <p class="empty-desc">No saved designs match your current search or type filter.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="designs-clear-filter-btn">Clear Filters</button>
+        </div>
+      </div>
+    ` : state.designsViewMode === 'list' ? `
+      <div class="designs-list">
+        ${filtered.map((d) => `
+          <article class="design-list-row">
+            <div class="design-list-left">
+              <div class="design-list-thumb" id="design-thumb-${d.id}"></div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h3 class="design-card-title">${escapeHtml(d.name)}</h3>
+                  <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(d.type).label)}</span>
+                </div>
+                <div class="design-card-date">Created ${formatDate(d.createdAt)}</div>
+              </div>
+            </div>
+            <div class="design-list-actions">
+              <button type="button" class="btn btn-primary btn-xs" data-reopen-id="${d.id}">
+                <i data-lucide="pencil"></i>
+                <span>Open</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-xs" data-download-id="${d.id}" title="Download PNG">
+                <i data-lucide="download"></i>
+              </button>
+              <button type="button" class="btn btn-secondary btn-xs" data-duplicate-id="${d.id}" title="Duplicate design">
+                <i data-lucide="copy"></i>
+              </button>
+              <button type="button" class="btn btn-secondary btn-xs" data-rename-id="${d.id}" title="Rename design">
+                <i data-lucide="type"></i>
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" data-delete-id="${d.id}" title="Delete design">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </article>
+        `).join('')}
       </div>
     ` : `
       <div class="designs-grid">
@@ -837,7 +963,13 @@ function renderDesignsView() {
               <div class="design-card-actions">
                 <button type="button" class="btn btn-primary btn-xs" data-reopen-id="${d.id}">
                   <i data-lucide="pencil"></i>
-                  <span>Reopen</span>
+                  <span>Open</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-xs" data-download-id="${d.id}" title="Download PNG">
+                  <i data-lucide="download"></i>
+                </button>
+                <button type="button" class="btn btn-secondary btn-xs" data-duplicate-id="${d.id}" title="Duplicate design">
+                  <i data-lucide="copy"></i>
                 </button>
                 <button type="button" class="btn btn-secondary btn-xs" data-rename-id="${d.id}" title="Rename design">
                   <i data-lucide="type"></i>
@@ -858,7 +990,36 @@ function renderDesignsView() {
   filtered.forEach((d) => {
     const thumb = container.querySelector(`#design-thumb-${d.id}`);
     const { payload } = validateAndBuildPayload(d.type, d.fields);
-    renderQrToElement(thumb, payload, d.config, 140);
+    renderQrToElement(thumb, payload, d.config, state.designsViewMode === 'list' ? 48 : 140);
+  });
+
+  const searchInput = container.querySelector('#designs-search-input');
+  searchInput?.addEventListener('input', (e) => {
+    state.designsSearch = e.target.value;
+    renderDesignsView();
+    const next = container.querySelector('#designs-search-input');
+    if (next) {
+      next.focus();
+      next.setSelectionRange(next.value.length, next.value.length);
+    }
+  });
+
+  container.querySelector('#designs-sort-select')?.addEventListener('change', (e) => {
+    state.designsSort = e.target.value;
+    renderDesignsView();
+  });
+
+  container.querySelectorAll('[data-designs-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.designsViewMode = btn.dataset.designsView;
+      renderDesignsView();
+    });
+  });
+
+  container.querySelector('#designs-clear-filter-btn')?.addEventListener('click', () => {
+    state.designsFilter = 'all';
+    state.designsSearch = '';
+    renderDesignsView();
   });
 
   container.querySelector('#designs-new-btn')?.addEventListener('click', () => {
@@ -879,6 +1040,34 @@ function renderDesignsView() {
 
   container.querySelectorAll('[data-reopen-id]').forEach((btn) => {
     btn.addEventListener('click', () => loadDesignIntoStudio(btn.dataset.reopenId));
+  });
+
+  container.querySelectorAll('[data-download-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const design = getDesigns().find((d) => d.id === btn.dataset.downloadId);
+      if (!design) return;
+      const { payload } = validateAndBuildPayload(design.type, design.fields);
+      exportQrCode({
+        payload,
+        config: design.config,
+        format: 'png',
+        dimension: (Number(design.config.size) || 300) * 2,
+        filenameBase: design.name,
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-duplicate-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = duplicateDesign(btn.dataset.duplicateId);
+      if (res.ok) {
+        updateWorkspaceIndicators();
+        renderDesignsView();
+        showToast(`Duplicated "${res.design.name}".`, 'success');
+      } else {
+        showToast(res.error || 'Could not duplicate design.', 'error');
+      }
+    });
   });
 
   container.querySelectorAll('[data-rename-id]').forEach((btn) => {
@@ -936,15 +1125,19 @@ function renderSettingsView() {
   if (!container) return;
 
   const settings = getSettings();
+  const designsCount = getDesigns().length;
+  const storage = getStorageUsage();
 
   container.innerHTML = `
     <div class="settings-grid">
+      <!-- GENERAL -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Default QR Preferences</h3>
-            <p class="card-desc">Applied when starting a new QR design</p>
+            <h3 class="card-title">General Preferences</h3>
+            <p class="card-desc">Default QR styling &amp; export settings</p>
           </div>
+          <span class="badge badge-neutral">GENERAL</span>
         </div>
         <div class="card-body">
           <form id="settings-form" class="qr-content-form">
@@ -995,23 +1188,90 @@ function renderSettingsView() {
         </div>
       </div>
 
+      <!-- APPEARANCE -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Browser Storage &amp; Data</h3>
+            <h3 class="card-title">Appearance</h3>
+            <p class="card-desc">Theme mode &amp; interface spacing</p>
+          </div>
+          <span class="badge badge-purple">APPEARANCE</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="set-theme-mode">Color Theme</label>
+            <select id="set-theme-mode" class="select">
+              <option value="dark" ${settings.theme !== 'light' ? 'selected' : ''}>Dark Studio (Default)</option>
+              <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light Studio</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="set-density">Interface Density</label>
+            <select id="set-density" class="select">
+              <option value="comfortable" ${settings.density !== 'compact' ? 'selected' : ''}>Comfortable</option>
+              <option value="compact" ${settings.density === 'compact' ? 'selected' : ''}>Compact</option>
+            </select>
+          </div>
+          <p class="field-hint" style="margin:0;">Theme &amp; density preferences apply immediately and persist in your browser.</p>
+        </div>
+      </div>
+
+      <!-- STORAGE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Local Storage</h3>
             <p class="card-desc">All designs stay private on your device</p>
           </div>
+          <span class="badge badge-cyan">STORAGE</span>
         </div>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
-          <p style="margin:0;color:var(--text-secondary);font-size:13.5px;">
-            QR Code Studio Pro stores your saved QR designs and preferences in your browser's LocalStorage without any external server.
-          </p>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="preview-meta-row">
+            <div class="meta-pill">
+              <span class="meta-label">Saved Designs</span>
+              <strong>${designsCount}</strong>
+            </div>
+            <div class="meta-pill">
+              <span class="meta-label">Space Used</span>
+              <strong>${storage.kb} KB (${storage.percent}%)</strong>
+            </div>
+          </div>
           <div class="toggle-row">
             <div class="toggle-info">
               <span class="toggle-title">Clear All Saved Designs</span>
-              <span class="toggle-desc">Permanently removes all saved QR codes &amp; activity history</span>
+              <span class="toggle-desc">Permanently removes saved QR codes &amp; activity logs</span>
             </div>
             <button type="button" class="btn btn-danger btn-sm" id="clear-storage-btn">Clear Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">About Application</h3>
+            <p class="card-desc">Product &amp; engine details</p>
+          </div>
+          <span class="badge badge-neutral">ABOUT</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="shortcut-row">
+            <span style="color:var(--text-secondary);">Application</span>
+            <strong>QR Code Studio Pro</strong>
+          </div>
+          <div class="shortcut-row">
+            <span style="color:var(--text-secondary);">Version</span>
+            <strong>v1.2.0</strong>
+          </div>
+          <div class="shortcut-row">
+            <span style="color:var(--text-secondary);">QR Engine</span>
+            <strong>qr-code-styling (Client-Side)</strong>
+          </div>
+          <div class="shortcut-row">
+            <span style="color:var(--text-secondary);">Architecture</span>
+            <strong>HTML5 &bull; CSS3 &bull; ES6 Modules</strong>
           </div>
         </div>
       </div>
@@ -1038,6 +1298,20 @@ function renderSettingsView() {
     }
   });
 
+  container.querySelector('#set-theme-mode')?.addEventListener('change', (e) => {
+    const current = getSettings();
+    saveSettings({ ...current, theme: e.target.value });
+    applyAppearanceSettings();
+    showToast(`Theme set to ${e.target.value === 'light' ? 'Light' : 'Dark'} mode.`, 'info');
+  });
+
+  container.querySelector('#set-density')?.addEventListener('change', (e) => {
+    const current = getSettings();
+    saveSettings({ ...current, density: e.target.value });
+    applyAppearanceSettings();
+    showToast(`Interface density set to ${e.target.value}.`, 'info');
+  });
+
   container.querySelector('#settings-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fgVal = fgHex.value.trim();
@@ -1046,7 +1320,9 @@ function renderSettingsView() {
       showToast('Please enter valid 6-digit hex colors (e.g. #0F172A).', 'error');
       return;
     }
+    const current = getSettings();
     saveSettings({
+      ...current,
       defaultFgColor: fgVal.toUpperCase(),
       defaultBgColor: bgVal.toUpperCase(),
       defaultSize: Number(container.querySelector('#set-default-size').value),
@@ -1058,10 +1334,11 @@ function renderSettingsView() {
   container.querySelector('#reset-prefs-btn')?.addEventListener('click', () => {
     openModal({
       title: 'Reset Preferences',
-      bodyHtml: '<p>Restore default QR colors, size, and export format to factory defaults?</p>',
+      bodyHtml: '<p>Restore default QR colors, size, theme, and export format to factory defaults?</p>',
       confirmText: 'Reset Preferences',
       onConfirm: () => {
         resetSettings();
+        applyAppearanceSettings();
         renderSettingsView();
         showToast('Preferences reset to defaults.', 'info');
       },
@@ -1071,13 +1348,14 @@ function renderSettingsView() {
   container.querySelector('#clear-storage-btn')?.addEventListener('click', () => {
     openModal({
       title: 'Clear LocalStorage Data',
-      bodyHtml: '<p>This will permanently delete all your saved QR designs and activity logs. This action cannot be undone.</p>',
+      bodyHtml: '<p>This will permanently delete all your saved QR designs and activity logs. Your preferences will be preserved. This action cannot be undone.</p>',
       confirmText: 'Clear All Data',
       confirmClass: 'btn-danger',
       onConfirm: () => {
         clearAllDesigns();
         state.editingDesignId = null;
         updateWorkspaceIndicators();
+        renderSettingsView();
         showToast('All LocalStorage design data cleared.', 'info');
       },
     });
@@ -1088,32 +1366,71 @@ function renderHelpView() {
   const container = document.getElementById('view-help');
   if (!container) return;
 
+  const guides = [
+    {
+      q: 'How to create a QR code',
+      a: 'Open Create QR Code from the sidebar, choose one of the 7 payload formats (URL, Text, Email, Phone, SMS, vCard, or Wi-Fi), and enter your details. The live preview updates automatically.',
+    },
+    {
+      q: 'How to customize QR colors, patterns, and eyes',
+      a: 'Use the Center Panel tabs (Colors, Shapes, Logo, Settings) to pick curated palettes, linear/radial gradients, 6 module dot patterns, and outer/inner corner eye styles.',
+    },
+    {
+      q: 'How to upload a center logo safely',
+      a: 'In the Logo tab, upload a PNG, JPG, or SVG file (up to 2 MB). Error Correction automatically switches to Level H (30% recovery) so your QR remains scannable.',
+    },
+    {
+      q: 'How to download PNG (Standard, High-Res, or Custom)',
+      a: 'In the Live Preview panel, select 1x, 2x, 4x, or Custom Dimension (128–4096 px) and click Download PNG.',
+    },
+    {
+      q: 'How to download vector SVG',
+      a: 'Click Download SVG in the Live Preview panel to export a crisp, infinitely scalable vector file for print, Figma, or Illustrator.',
+    },
+    {
+      q: 'How to create a Wi-Fi QR code',
+      a: 'Select Wi-Fi in Step 1, enter your Network SSID, choose WPA/WEP/None, enter the password, and toggle Hidden Network if needed. Special characters are escaped automatically.',
+    },
+    {
+      q: 'How to create a vCard contact QR code',
+      a: 'Select vCard in Step 1 and fill in name, organization, job title, phone, email, website, and address. Scanning opens an instant Add Contact prompt on iOS and Android.',
+    },
+  ];
+
   container.innerHTML = `
     <div class="help-grid">
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Interactive Guides &amp; Documentation</h3>
+            <p class="card-desc">Step-by-step help for creating, styling, and exporting QR codes</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="accordion-list">
+            ${guides.map((g, idx) => `
+              <div class="accordion-item ${idx === 0 ? 'open' : ''}">
+                <button type="button" class="accordion-trigger" aria-expanded="${idx === 0}">
+                  <span>${escapeHtml(g.q)}</span>
+                  <i data-lucide="chevron-down"></i>
+                </button>
+                <div class="accordion-panel">${escapeHtml(g.a)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">Scannability Best Practices</h3>
         </div>
         <div class="card-body">
           <ul class="help-list">
-            <li><strong>Maintain High Contrast:</strong> Always keep foreground modules noticeably darker than the background.</li>
-            <li><strong>Preserve the Quiet Zone:</strong> Keep at least 8px–12px of clean margin around the QR code so camera sensors can detect boundaries.</li>
-            <li><strong>Use High Error Correction with Logos:</strong> When placing a center logo, Error Correction is automatically set to <strong>Level H (30%)</strong>.</li>
-            <li><strong>Test Before Printing:</strong> Scan your exported PNG or SVG with a smartphone camera before mass printing.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Supported QR Formats</h3>
-        </div>
-        <div class="card-body">
-          <ul class="help-list">
-            <li><strong>URL &amp; Text:</strong> Direct links with automatic <code>https://</code> normalization and multi-line text.</li>
-            <li><strong>Email, Phone &amp; SMS:</strong> Standards-compliant <code>mailto:</code>, <code>tel:</code>, and <code>SMSTO:</code> payloads.</li>
-            <li><strong>vCard 3.0:</strong> Full digital contact cards compatible with iOS and Android Contacts.</li>
-            <li><strong>Wi-Fi:</strong> Properly escaped <code>WIFI:T:...;S:...;P:...;H:...;;</code> payloads for instant network join.</li>
+            <li><strong>Maintain High Contrast:</strong> Keep foreground modules noticeably darker than the background.</li>
+            <li><strong>Preserve the Quiet Zone:</strong> Keep at least 8px–12px of clean margin around the QR code.</li>
+            <li><strong>Use Level H with Logos:</strong> Center logos automatically enable 30% error recovery.</li>
+            <li><strong>Test Before Printing:</strong> Scan exported PNG/SVG files with a smartphone camera before mass printing.</li>
           </ul>
         </div>
       </div>
@@ -1145,4 +1462,12 @@ function renderHelpView() {
   `;
 
   refreshIcons(container);
+
+  container.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const item = trigger.closest('.accordion-item');
+      const isOpen = item.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
 }
