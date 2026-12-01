@@ -62,31 +62,31 @@
             <span class="nav-label">Create QR Code</span>
           </a>
           <a href="#designs" class="nav-item" data-route="designs">
-            <i data-lucide="folder-kanban"></i>
+            <i data-lucide="folders"></i>
             <span class="nav-label">My QR Designs</span>
             <span class="nav-count" id="nav-designs-count">0</span>
           </a>
           <a href="#templates" class="nav-item" data-route="templates">
-            <i data-lucide="sparkles"></i>
+            <i data-lucide="gallery-vertical"></i>
             <span class="nav-label">QR Templates</span>
           </a>
         </div>
 
         <div class="nav-section">
-          <span class="nav-section-label">System</span>
+          <span class="nav-section-label">Preferences</span>
           <a href="#settings" class="nav-item" data-route="settings">
             <i data-lucide="settings"></i>
             <span class="nav-label">Settings</span>
           </a>
           <a href="#help" class="nav-item" data-route="help">
-            <i data-lucide="book-open"></i>
+            <i data-lucide="circle-help"></i>
             <span class="nav-label">Help &amp; Docs</span>
           </a>
         </div>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="storage-pill" id="sidebar-storage-pill" title="Browser LocalStorage usage">
+        <div class="storage-pill sidebar-storage-wrap" id="sidebar-storage-pill" title="Browser LocalStorage usage">
           <div class="storage-pill-header">
             <span class="storage-pill-label">Local Workspace</span>
             <span class="storage-pill-value" id="storage-usage-text">0 KB</span>
@@ -95,6 +95,15 @@
             <div class="storage-bar-fill" id="storage-bar-fill" style="width: 2%;"></div>
           </div>
         </div>
+
+        <button type="button" class="sidebar-user-card" data-route-jump="settings" title="Workspace Preferences">
+          <span class="avatar" aria-hidden="true">QS</span>
+          <span class="sidebar-user-meta">
+            <span class="sidebar-user-name">Studio Local</span>
+            <span class="sidebar-user-role">Pro Workspace</span>
+          </span>
+          <i data-lucide="sliders-horizontal" class="sidebar-user-chevron"></i>
+        </button>
       </div>
     </aside>
 
@@ -146,7 +155,7 @@
 
           <button type="button" class="btn btn-primary btn-sm topbar-create-btn" id="topbar-quick-create">
             <i data-lucide="plus"></i>
-            <span>New QR</span>
+            <span>Create QR</span>
           </button>
 
           <div class="popover-anchor">
@@ -168,43 +177,6 @@
               <div class="popover-body" id="notifications-list"></div>
             </div>
           </div>
-
-          <div class="popover-anchor">
-            <button
-              type="button"
-              class="profile-chip"
-              id="profile-btn"
-              aria-label="Workspace profile"
-              aria-expanded="false"
-            >
-              <span class="avatar" aria-hidden="true">QS</span>
-              <span class="profile-meta">
-                <span class="profile-name">Studio Local</span>
-                <span class="profile-role">Offline Pro</span>
-              </span>
-              <i data-lucide="chevron-down" class="profile-chevron"></i>
-            </button>
-            <div class="popover-panel hidden" id="profile-panel" role="region" aria-label="Profile menu">
-              <div class="profile-panel-header">
-                <strong>QR Code Studio Pro</strong>
-                <span>Client-side Workspace &bull; LocalStorage</span>
-              </div>
-              <div class="profile-panel-actions">
-                <button type="button" class="menu-action" data-route-jump="create">
-                  <i data-lucide="qr-code"></i>
-                  <span>Create New QR</span>
-                </button>
-                <button type="button" class="menu-action" data-route-jump="designs">
-                  <i data-lucide="folder-kanban"></i>
-                  <span>Manage Designs</span>
-                </button>
-                <button type="button" class="menu-action" data-route-jump="settings">
-                  <i data-lucide="settings"></i>
-                  <span>Preferences</span>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </header>
 
@@ -222,8 +194,8 @@
                 <div class="step-title-wrap">
                   <span class="step-index">1</span>
                   <div>
-                    <h2 class="card-title">Type &amp; Content</h2>
-                    <p class="card-desc">Choose a format and enter payload data</p>
+                    <h2 class="card-title">Create Your QR Code</h2>
+                    <p class="card-desc">Select payload type &amp; enter content</p>
                   </div>
                 </div>
                 <span class="badge badge-purple" id="active-type-badge">URL</span>
@@ -240,8 +212,8 @@
                 <div class="step-title-wrap">
                   <span class="step-index">2</span>
                   <div>
-                    <h2 class="card-title">Customize Design</h2>
-                    <p class="card-desc">Colors, module geometry, logo &amp; sizing</p>
+                    <h2 class="card-title">Customization Studio</h2>
+                    <p class="card-desc">Colors, patterns, eyes, logo &amp; settings</p>
                   </div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-xs" id="reset-customizer-btn" title="Reset styling to defaults">
@@ -259,7 +231,7 @@
                   <span class="step-index">3</span>
                   <div>
                     <h2 class="card-title">Live Preview</h2>
-                    <p class="card-desc">Real-time scannable render</p>
+                    <p class="card-desc">Instant scannability &amp; export</p>
                   </div>
                 </div>
                 <span class="scan-status-badge" id="scan-status-badge">
@@ -268,7 +240,16 @@
                 </span>
               </div>
               <div class="card-body preview-body">
-                <div class="preview-stage" id="preview-stage">
+                <div class="preview-stage-toolbar">
+                  <span class="stage-label">Preview Surface</span>
+                  <div class="stage-bg-switcher" role="group" aria-label="Preview background">
+                    <button type="button" class="stage-bg-btn active" data-stage-bg="dark">Dark</button>
+                    <button type="button" class="stage-bg-btn" data-stage-bg="light">Light</button>
+                    <button type="button" class="stage-bg-btn" data-stage-bg="checker">Grid</button>
+                  </div>
+                </div>
+
+                <div class="preview-stage" id="preview-stage" data-stage-theme="dark">
                   <div class="qr-canvas-frame" id="qr-preview-container" aria-live="polite"></div>
                   <div class="preview-quick-bar">
                     <button type="button" class="btn btn-secondary btn-xs" id="copy-payload-btn" title="Copy encoded QR payload">

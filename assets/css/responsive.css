@@ -22,6 +22,19 @@
 }
 
 @media (max-width: 1024px) {
+  .quick-create-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
   .sidebar {
     transform: translateX(-100%);
     width: var(--sidebar-width) !important;
@@ -88,12 +101,18 @@
 
 @media (max-width: 560px) {
   .qr-type-grid,
-  .quick-launch-grid {
+  .quick-create-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .studio-tabs {
-    grid-template-columns: repeat(2, 1fr);
+  .dash-header-bar,
+  .page-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .studio-tabs-5 {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .stats-grid {

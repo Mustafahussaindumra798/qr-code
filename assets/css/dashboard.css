@@ -1040,3 +1040,340 @@ kbd {
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
+
+/* ==========================================================================
+   Major Redesign Additions: Dashboard, 5-Tab Studio, Stage Switcher, Settings Split
+   ========================================================================== */
+
+.dash-header-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dash-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.dash-date-pill svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent-secondary);
+}
+
+.dash-welcome-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.dash-welcome-sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+}
+
+.dash-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-icon.green {
+  background: var(--success-soft);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: var(--success);
+}
+
+.stat-icon.amber {
+  background: var(--warning-soft);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: var(--warning);
+}
+
+.dash-section {
+  margin-bottom: 20px;
+}
+
+.dash-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dash-section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dash-section-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.quick-create-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.quick-create-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.quick-create-card:hover {
+  transform: translateY(-2px);
+  background: var(--bg-elevated);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.qc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+}
+
+.qc-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.qc-icon.purple { background: var(--accent-primary-soft); color: var(--accent-primary); }
+.qc-icon.cyan { background: var(--accent-secondary-soft); color: var(--accent-secondary); }
+.qc-icon.green { background: var(--success-soft); color: var(--success); }
+.qc-icon.amber { background: var(--warning-soft); color: var(--warning); }
+
+.qc-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.qc-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.qc-footer {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.qc-footer svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--transition-fast);
+}
+
+.quick-create-card:hover .qc-footer svg {
+  transform: translateX(3px);
+}
+
+/* CSS-based QR Graphic Empty State */
+.empty-state-graphic {
+  padding: 40px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.css-qr-illustration {
+  display: grid;
+  grid-template-columns: repeat(3, 14px);
+  gap: 5px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+}
+
+.css-qr-illustration span {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+
+.css-qr-illustration span:nth-child(1),
+.css-qr-illustration span:nth-child(3),
+.css-qr-illustration span:nth-child(7) {
+  background: var(--accent-primary);
+}
+
+.css-qr-illustration span:nth-child(5),
+.css-qr-illustration span:nth-child(9) {
+  background: var(--accent-secondary);
+}
+
+/* 5-Tab Customizer */
+.studio-tabs-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.studio-tabs-5 .studio-tab-btn {
+  flex-direction: column;
+  height: auto;
+  padding: 7px 4px;
+  gap: 3px;
+  font-size: 11px;
+}
+
+/* Preview Stage Surface Switcher */
+.preview-stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.stage-bg-switcher {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.stage-bg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.stage-bg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.preview-stage[data-stage-theme="light"] {
+  background: #F1F5F9;
+}
+
+.preview-stage[data-stage-theme="checker"] {
+  background-color: #0F131C;
+  background-image:
+    linear-gradient(45deg, #1B2230 25%, transparent 25%),
+    linear-gradient(-45deg, #1B2230 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1B2230 75%),
+    linear-gradient(-45deg, transparent 75%, #1B2230 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* Page Banner Header for Designs / Templates / Settings / Help */
+.page-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.page-section-header h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-section-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Split Settings Layout */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-nav {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.settings-nav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.settings-nav-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.settings-nav-btn.active {
+  background: var(--accent-primary-soft);
+  color: var(--text-primary);
+}
+
+.settings-nav-btn.active svg {
+  color: var(--accent-primary);
+}

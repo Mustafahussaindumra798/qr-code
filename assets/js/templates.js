@@ -4,11 +4,11 @@
  */
 
 import { renderQrToElement } from './qr-generator.js';
-import { validateAndBuildPayload } from './qr-types.js';
-import { escapeHtml, refreshIcons } from './utils.js';
+import { getQrTypeMeta, validateAndBuildPayload } from './qr-types.js';
+import { escapeHtml, openModal, refreshIcons } from './utils.js';
 
 export const TEMPLATE_CATEGORIES = [
-  'All',
+  'All Templates',
   'Business',
   'Restaurant',
   'Personal',
@@ -199,7 +199,7 @@ export const QR_TEMPLATES = [
   },
 ];
 
-let activeCategory = 'All';
+let activeCategory = 'All Templates';
 let searchQuery = '';
 
 export function renderTemplatesView(container, onUseTemplate) {
@@ -207,7 +207,7 @@ export function renderTemplatesView(container, onUseTemplate) {
 
   const q = searchQuery.trim().toLowerCase();
   const filtered = QR_TEMPLATES.filter((t) => {
-    const matchCat = activeCategory === 'All' || t.category === activeCategory;
+    const matchCat = activeCategory === 'All Templates' || t.category === activeCategory;
     const matchQuery =
       !q ||
       t.name.toLowerCase().includes(q) ||
@@ -217,6 +217,14 @@ export function renderTemplatesView(container, onUseTemplate) {
   });
 
   container.innerHTML = `
+    <div class="page-section-header">
+      <div>
+        <h2>QR Templates</h2>
+        <p>Explore professionally designed QR code presets for different use cases.</p>
+      </div>
+      <span class="badge badge-purple">${filtered.length} Presets</span>
+    </div>
+
     <div class="view-toolbar">
       <div class="filter-pills" role="tablist" aria-label="Template categories">
         ${TEMPLATE_CATEGORIES.map((cat) => `
@@ -230,7 +238,6 @@ export function renderTemplatesView(container, onUseTemplate) {
           <i data-lucide="search"></i>
           <input type="search" id="tpl-search-input" class="input input-sm" value="${escapeHtml(searchQuery)}" placeholder="Search templates..." aria-label="Search templates" />
         </div>
-        <span class="badge badge-neutral">${filtered.length} templates</span>
       </div>
     </div>
 
@@ -239,7 +246,7 @@ export function renderTemplatesView(container, onUseTemplate) {
         <div class="empty-state">
           <div class="empty-icon"><i data-lucide="search-x"></i></div>
           <h3 class="empty-title">No matching templates</h3>
-          <p class="empty-desc">Try clearing your search keyword or switching to the All category.</p>
+          <p class="empty-desc">Try clearing your search keyword or switching to All Templates.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="tpl-clear-filters-btn">Reset Filters</button>
         </div>
       </div>
@@ -258,6 +265,9 @@ export function renderTemplatesView(container, onUseTemplate) {
                 <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
                   <i data-lucide="wand-2"></i>
                   <span>Use Template</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-preview-template="${tpl.id}" title="Preview template">
+                  <i data-lucide="eye"></i>
                 </button>
               </div>
             </div>
@@ -289,7 +299,7 @@ export function renderTemplatesView(container, onUseTemplate) {
   });
 
   container.querySelector('#tpl-clear-filters-btn')?.addEventListener('click', () => {
-    activeCategory = 'All';
+    activeCategory = 'All Templates';
     searchQuery = '';
     renderTemplatesView(container, onUseTemplate);
   });
@@ -299,6 +309,34 @@ export function renderTemplatesView(container, onUseTemplate) {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.tplCat;
       renderTemplatesView(container, onUseTemplate);
+    });
+  });
+
+  // Preview Template modal
+  container.querySelectorAll('[data-preview-template]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.previewTemplate);
+      if (!tpl) return;
+      const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
+      openModal({
+        title: tpl.name,
+        bodyHtml: `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div id="modal-tpl-preview" style="padding:16px;background:var(--bg-input);border-radius:12px;border:1px solid var(--border-subtle);"></div>
+            <div style="display:flex;gap:8px;">
+              <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
+              <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(tpl.type).label)}</span>
+            </div>
+            <p style="margin:0;text-align:center;">${escapeHtml(tpl.description)}</p>
+          </div>
+        `,
+        confirmText: 'Use Template',
+        onConfirm: () => {
+          if (typeof onUseTemplate === 'function') onUseTemplate(tpl);
+        },
+      });
+      const previewEl = document.getElementById('modal-tpl-preview');
+      renderQrToElement(previewEl, payload, tpl.config, 200);
     });
   });
 

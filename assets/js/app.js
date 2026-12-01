@@ -337,6 +337,14 @@ function initStudioControls() {
 
   document.getElementById('save-design-btn')?.addEventListener('click', handleSaveDesign);
 
+  document.querySelectorAll('[data-stage-bg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const bgMode = btn.dataset.stageBg;
+      document.querySelectorAll('[data-stage-bg]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.getElementById('preview-stage')?.setAttribute('data-stage-theme', bgMode);
+    });
+  });
+
   document.getElementById('copy-payload-btn')?.addEventListener('click', async () => {
     const { valid, payload } = validateAndBuildPayload(state.activeType, state.fields);
     if (!valid || !payload) {
@@ -852,6 +860,17 @@ function renderDesignsView() {
     });
 
   container.innerHTML = `
+    <div class="page-section-header">
+      <div>
+        <h2>My QR Designs</h2>
+        <p>Your personal library of saved QR codes, ready to reopen, duplicate, or export.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="designs-new-btn">
+        <i data-lucide="plus"></i>
+        <span>Create New QR</span>
+      </button>
+    </div>
+
     <div class="view-toolbar">
       <div class="filter-pills">
         <button type="button" class="filter-pill ${state.designsFilter === 'all' ? 'active' : ''}" data-design-filter="all">
@@ -886,10 +905,6 @@ function renderDesignsView() {
             <i data-lucide="list"></i>
           </button>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="designs-new-btn">
-          <i data-lucide="plus"></i>
-          <span>New QR</span>
-        </button>
       </div>
     </div>
 
@@ -1120,6 +1135,8 @@ function renderDesignsView() {
   });
 }
 
+let activeSettingsTab = 'general';
+
 function renderSettingsView() {
   const container = document.getElementById('view-settings');
   if (!container) return;
@@ -1129,149 +1146,177 @@ function renderSettingsView() {
   const storage = getStorageUsage();
 
   container.innerHTML = `
-    <div class="settings-grid">
-      <!-- GENERAL -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">General Preferences</h3>
-            <p class="card-desc">Default QR styling &amp; export settings</p>
+    <div class="page-section-header">
+      <div>
+        <h2>Settings</h2>
+        <p>Configure default QR styling, appearance, and local browser storage.</p>
+      </div>
+    </div>
+
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="Settings sections">
+        <button type="button" class="settings-nav-btn ${activeSettingsTab === 'general' ? 'active' : ''}" data-settings-tab="general">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>General</span>
+        </button>
+        <button type="button" class="settings-nav-btn ${activeSettingsTab === 'preferences' ? 'active' : ''}" data-settings-tab="preferences">
+          <i data-lucide="palette"></i>
+          <span>Preferences</span>
+        </button>
+        <button type="button" class="settings-nav-btn ${activeSettingsTab === 'storage' ? 'active' : ''}" data-settings-tab="storage">
+          <i data-lucide="hard-drive"></i>
+          <span>Storage</span>
+        </button>
+        <button type="button" class="settings-nav-btn ${activeSettingsTab === 'about' ? 'active' : ''}" data-settings-tab="about">
+          <i data-lucide="info"></i>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <div>
+        <!-- GENERAL -->
+        <div class="card ${activeSettingsTab === 'general' ? '' : 'hidden'}" data-settings-pane="general">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">General Defaults</h3>
+              <p class="card-desc">Applied automatically when creating a new QR code</p>
+            </div>
+            <span class="badge badge-neutral">GENERAL</span>
           </div>
-          <span class="badge badge-neutral">GENERAL</span>
-        </div>
-        <div class="card-body">
-          <form id="settings-form" class="qr-content-form">
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label" for="set-fg-color">Default QR Color</label>
-                <div class="color-field">
-                  <input type="color" id="set-fg-picker" class="color-swatch" value="${escapeHtml(settings.defaultFgColor)}" />
-                  <input type="text" id="set-fg-color" class="color-hex" value="${escapeHtml(settings.defaultFgColor)}" maxlength="7" />
+          <div class="card-body">
+            <form id="settings-form" class="qr-content-form">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="set-fg-color">Default QR Color</label>
+                  <div class="color-field">
+                    <input type="color" id="set-fg-picker" class="color-swatch" value="${escapeHtml(settings.defaultFgColor)}" />
+                    <input type="text" id="set-fg-color" class="color-hex" value="${escapeHtml(settings.defaultFgColor)}" maxlength="7" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-bg-color">Default Background</label>
+                  <div class="color-field">
+                    <input type="color" id="set-bg-picker" class="color-swatch" value="${escapeHtml(settings.defaultBgColor)}" />
+                    <input type="text" id="set-bg-color" class="color-hex" value="${escapeHtml(settings.defaultBgColor)}" maxlength="7" />
+                  </div>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="set-bg-color">Default Background</label>
-                <div class="color-field">
-                  <input type="color" id="set-bg-picker" class="color-swatch" value="${escapeHtml(settings.defaultBgColor)}" />
-                  <input type="text" id="set-bg-color" class="color-hex" value="${escapeHtml(settings.defaultBgColor)}" maxlength="7" />
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="set-default-size">Default QR Size</label>
+                  <select id="set-default-size" class="select">
+                    <option value="240" ${Number(settings.defaultSize) === 240 ? 'selected' : ''}>240 &times; 240 px</option>
+                    <option value="300" ${Number(settings.defaultSize) === 300 ? 'selected' : ''}>300 &times; 300 px</option>
+                    <option value="400" ${Number(settings.defaultSize) === 400 ? 'selected' : ''}>400 &times; 400 px</option>
+                    <option value="500" ${Number(settings.defaultSize) === 500 ? 'selected' : ''}>500 &times; 500 px</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-export-format">Default Export Format</label>
+                  <select id="set-export-format" class="select">
+                    <option value="png" ${settings.defaultExportFormat === 'png' ? 'selected' : ''}>PNG (Raster)</option>
+                    <option value="svg" ${settings.defaultExportFormat === 'svg' ? 'selected' : ''}>SVG (Vector)</option>
+                  </select>
                 </div>
               </div>
-            </div>
 
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label" for="set-default-size">Default Preview Size</label>
-                <select id="set-default-size" class="select">
-                  <option value="240" ${Number(settings.defaultSize) === 240 ? 'selected' : ''}>240 &times; 240 px</option>
-                  <option value="300" ${Number(settings.defaultSize) === 300 ? 'selected' : ''}>300 &times; 300 px</option>
-                  <option value="400" ${Number(settings.defaultSize) === 400 ? 'selected' : ''}>400 &times; 400 px</option>
-                  <option value="500" ${Number(settings.defaultSize) === 500 ? 'selected' : ''}>500 &times; 500 px</option>
-                </select>
+              <div style="display:flex;gap:10px;padding-top:8px;">
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="save"></i>
+                  <span>Save Preferences</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="reset-prefs-btn">Reset Preferences</button>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="set-export-format">Default Export Format</label>
-                <select id="set-export-format" class="select">
-                  <option value="png" ${settings.defaultExportFormat === 'png' ? 'selected' : ''}>PNG (Raster)</option>
-                  <option value="svg" ${settings.defaultExportFormat === 'svg' ? 'selected' : ''}>SVG (Vector)</option>
-                </select>
+            </form>
+          </div>
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="card ${activeSettingsTab === 'preferences' ? '' : 'hidden'}" data-settings-pane="preferences">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Interface Preferences</h3>
+              <p class="card-desc">Theme mode &amp; workspace layout density</p>
+            </div>
+            <span class="badge badge-purple">PREFERENCES</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label class="form-label" for="set-theme-mode">Color Theme</label>
+              <select id="set-theme-mode" class="select">
+                <option value="dark" ${settings.theme !== 'light' ? 'selected' : ''}>Dark Studio (Default)</option>
+                <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light Studio</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="set-density">Interface Density</label>
+              <select id="set-density" class="select">
+                <option value="comfortable" ${settings.density !== 'compact' ? 'selected' : ''}>Comfortable</option>
+                <option value="compact" ${settings.density === 'compact' ? 'selected' : ''}>Compact</option>
+              </select>
+            </div>
+            <p class="field-hint" style="margin:0;">Changes apply immediately and are saved locally in your browser.</p>
+          </div>
+        </div>
+
+        <!-- STORAGE -->
+        <div class="card ${activeSettingsTab === 'storage' ? '' : 'hidden'}" data-settings-pane="storage">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Local Storage</h3>
+              <p class="card-desc">All saved QR designs remain private on your device</p>
+            </div>
+            <span class="badge badge-cyan">STORAGE</span>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="preview-meta-row">
+              <div class="meta-pill">
+                <span class="meta-label">Saved Designs</span>
+                <strong>${designsCount}</strong>
+              </div>
+              <div class="meta-pill">
+                <span class="meta-label">Space Used</span>
+                <strong>${storage.kb} KB (${storage.percent}%)</strong>
               </div>
             </div>
-
-            <div style="display:flex;gap:10px;padding-top:8px;">
-              <button type="submit" class="btn btn-primary">
-                <i data-lucide="save"></i>
-                <span>Save Preferences</span>
-              </button>
-              <button type="button" class="btn btn-secondary" id="reset-prefs-btn">Reset Preferences</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- APPEARANCE -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Appearance</h3>
-            <p class="card-desc">Theme mode &amp; interface spacing</p>
-          </div>
-          <span class="badge badge-purple">APPEARANCE</span>
-        </div>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="form-group">
-            <label class="form-label" for="set-theme-mode">Color Theme</label>
-            <select id="set-theme-mode" class="select">
-              <option value="dark" ${settings.theme !== 'light' ? 'selected' : ''}>Dark Studio (Default)</option>
-              <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light Studio</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="set-density">Interface Density</label>
-            <select id="set-density" class="select">
-              <option value="comfortable" ${settings.density !== 'compact' ? 'selected' : ''}>Comfortable</option>
-              <option value="compact" ${settings.density === 'compact' ? 'selected' : ''}>Compact</option>
-            </select>
-          </div>
-          <p class="field-hint" style="margin:0;">Theme &amp; density preferences apply immediately and persist in your browser.</p>
-        </div>
-      </div>
-
-      <!-- STORAGE -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">Local Storage</h3>
-            <p class="card-desc">All designs stay private on your device</p>
-          </div>
-          <span class="badge badge-cyan">STORAGE</span>
-        </div>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="preview-meta-row">
-            <div class="meta-pill">
-              <span class="meta-label">Saved Designs</span>
-              <strong>${designsCount}</strong>
-            </div>
-            <div class="meta-pill">
-              <span class="meta-label">Space Used</span>
-              <strong>${storage.kb} KB (${storage.percent}%)</strong>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Clear All Saved Designs</span>
+                <span class="toggle-desc">Permanently removes saved QR codes &amp; activity logs</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" id="clear-storage-btn">Clear Data</button>
             </div>
           </div>
-          <div class="toggle-row">
-            <div class="toggle-info">
-              <span class="toggle-title">Clear All Saved Designs</span>
-              <span class="toggle-desc">Permanently removes saved QR codes &amp; activity logs</span>
-            </div>
-            <button type="button" class="btn btn-danger btn-sm" id="clear-storage-btn">Clear Data</button>
-          </div>
         </div>
-      </div>
 
-      <!-- ABOUT -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="card-title">About Application</h3>
-            <p class="card-desc">Product &amp; engine details</p>
+        <!-- ABOUT -->
+        <div class="card ${activeSettingsTab === 'about' ? '' : 'hidden'}" data-settings-pane="about">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">About QR Code Studio Pro</h3>
+              <p class="card-desc">Commercial client-side QR creation suite</p>
+            </div>
+            <span class="badge badge-neutral">ABOUT</span>
           </div>
-          <span class="badge badge-neutral">ABOUT</span>
-        </div>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="shortcut-row">
-            <span style="color:var(--text-secondary);">Application</span>
-            <strong>QR Code Studio Pro</strong>
-          </div>
-          <div class="shortcut-row">
-            <span style="color:var(--text-secondary);">Version</span>
-            <strong>v1.2.0</strong>
-          </div>
-          <div class="shortcut-row">
-            <span style="color:var(--text-secondary);">QR Engine</span>
-            <strong>qr-code-styling (Client-Side)</strong>
-          </div>
-          <div class="shortcut-row">
-            <span style="color:var(--text-secondary);">Architecture</span>
-            <strong>HTML5 &bull; CSS3 &bull; ES6 Modules</strong>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="shortcut-row">
+              <span style="color:var(--text-secondary);">Product Name</span>
+              <strong>QR Code Studio Pro</strong>
+            </div>
+            <div class="shortcut-row">
+              <span style="color:var(--text-secondary);">Version</span>
+              <strong>v2.0.0</strong>
+            </div>
+            <div class="shortcut-row">
+              <span style="color:var(--text-secondary);">QR Engine</span>
+              <strong>qr-code-styling (100% Client-Side)</strong>
+            </div>
+            <div class="shortcut-row">
+              <span style="color:var(--text-secondary);">Description</span>
+              <span>Zero-backend QR designer with PNG &amp; vector SVG export.</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1279,6 +1324,18 @@ function renderSettingsView() {
   `;
 
   refreshIcons(container);
+
+  container.querySelectorAll('[data-settings-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeSettingsTab = btn.dataset.settingsTab;
+      container.querySelectorAll('[data-settings-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.settingsTab === activeSettingsTab);
+      });
+      container.querySelectorAll('[data-settings-pane]').forEach((pane) => {
+        pane.classList.toggle('hidden', pane.dataset.settingsPane !== activeSettingsTab);
+      });
+    });
+  });
 
   const fgPicker = container.querySelector('#set-fg-picker');
   const fgHex = container.querySelector('#set-fg-color');
@@ -1398,6 +1455,13 @@ function renderHelpView() {
   ];
 
   container.innerHTML = `
+    <div class="page-section-header">
+      <div>
+        <h2>Help &amp; Documentation</h2>
+        <p>Getting started guides, QR format references, and scannability best practices.</p>
+      </div>
+    </div>
+
     <div class="help-grid">
       <div class="card" style="grid-column: 1 / -1;">
         <div class="card-header">

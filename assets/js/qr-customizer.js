@@ -90,14 +90,18 @@ export function renderCustomizer(container, config, onChange) {
   const notifyImmediate = () => onChange(config);
 
   container.innerHTML = `
-    <div class="studio-tabs" role="tablist" aria-label="Customization categories">
+    <div class="studio-tabs studio-tabs-5" role="tablist" aria-label="Customization categories">
       <button type="button" class="studio-tab-btn ${activeTab === 'colors' ? 'active' : ''}" data-cust-tab="colors" role="tab" aria-selected="${activeTab === 'colors'}">
         <i data-lucide="palette"></i>
         <span>Colors</span>
       </button>
-      <button type="button" class="studio-tab-btn ${activeTab === 'shapes' ? 'active' : ''}" data-cust-tab="shapes" role="tab" aria-selected="${activeTab === 'shapes'}">
-        <i data-lucide="shapes"></i>
-        <span>Shapes</span>
+      <button type="button" class="studio-tab-btn ${activeTab === 'patterns' ? 'active' : ''}" data-cust-tab="patterns" role="tab" aria-selected="${activeTab === 'patterns'}">
+        <i data-lucide="grid-3x3"></i>
+        <span>Patterns</span>
+      </button>
+      <button type="button" class="studio-tab-btn ${activeTab === 'eyes' ? 'active' : ''}" data-cust-tab="eyes" role="tab" aria-selected="${activeTab === 'eyes'}">
+        <i data-lucide="scan"></i>
+        <span>Eyes</span>
       </button>
       <button type="button" class="studio-tab-btn ${activeTab === 'logo' ? 'active' : ''}" data-cust-tab="logo" role="tab" aria-selected="${activeTab === 'logo'}">
         <i data-lucide="image"></i>
@@ -109,9 +113,9 @@ export function renderCustomizer(container, config, onChange) {
       </button>
     </div>
 
-    <!-- Pane 1: Colors -->
+    <!-- TAB 1: COLORS -->
     <div class="customizer-pane ${activeTab === 'colors' ? '' : 'hidden'}" data-cust-pane="colors">
-      <div class="section-heading"><span>Curated Palettes</span></div>
+      <div class="section-heading"><span>Preset Color Combinations</span></div>
       <div class="palette-presets">
         ${COLOR_PRESETS.map((p) => {
           const swatchBg = p.useGradient
@@ -196,22 +200,11 @@ export function renderCustomizer(container, config, onChange) {
           </div>
         </div>
       </div>
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <span class="toggle-title">Transparent Background</span>
-          <span class="toggle-desc">Export with alpha channel</span>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="cust-bg-transparent" ${config.bgTransparent ? 'checked' : ''} />
-          <span class="switch-slider"></span>
-        </label>
-      </div>
     </div>
 
-    <!-- Pane 2: Shapes -->
-    <div class="customizer-pane ${activeTab === 'shapes' ? '' : 'hidden'}" data-cust-pane="shapes">
-      <div class="section-heading"><span>Module Pattern</span></div>
+    <!-- TAB 2: PATTERNS -->
+    <div class="customizer-pane ${activeTab === 'patterns' ? '' : 'hidden'}" data-cust-pane="patterns">
+      <div class="section-heading"><span>Module Pattern Style</span></div>
       <div class="style-option-grid" role="radiogroup" aria-label="QR module pattern">
         ${DOT_PATTERNS.map((p) => `
           <button type="button" class="style-chip ${config.dotsType === p.id ? 'active' : ''}" data-dot-pattern="${p.id}">
@@ -220,8 +213,11 @@ export function renderCustomizer(container, config, onChange) {
           </button>
         `).join('')}
       </div>
+    </div>
 
-      <div class="section-heading" style="margin-top: 6px;"><span>Outer Eye Frame</span></div>
+    <!-- TAB 3: EYES -->
+    <div class="customizer-pane ${activeTab === 'eyes' ? '' : 'hidden'}" data-cust-pane="eyes">
+      <div class="section-heading"><span>Outer Eye Frame</span></div>
       <div class="style-option-grid">
         ${EYE_SQUARE_STYLES.map((e) => `
           <button type="button" class="style-chip ${config.cornersSquareType === e.id ? 'active' : ''}" data-eye-square="${e.id}">
@@ -231,7 +227,7 @@ export function renderCustomizer(container, config, onChange) {
         `).join('')}
       </div>
 
-      <div class="section-heading" style="margin-top: 6px;"><span>Inner Eye Pupil</span></div>
+      <div class="section-heading" style="margin-top: 8px;"><span>Inner Eye Pupil</span></div>
       <div class="form-row-2">
         ${EYE_DOT_STYLES.map((e) => `
           <button type="button" class="style-chip ${config.cornersDotType === e.id ? 'active' : ''}" data-eye-dot="${e.id}">
@@ -242,7 +238,7 @@ export function renderCustomizer(container, config, onChange) {
       </div>
     </div>
 
-    <!-- Pane 3: Logo -->
+    <!-- TAB 4: LOGO -->
     <div class="customizer-pane ${activeTab === 'logo' ? '' : 'hidden'}" data-cust-pane="logo">
       <div class="section-heading">
         <span>Center Brand Logo</span>
@@ -292,14 +288,14 @@ export function renderCustomizer(container, config, onChange) {
       </p>
     </div>
 
-    <!-- Pane 4: Technical Settings -->
+    <!-- TAB 5: SETTINGS -->
     <div class="customizer-pane ${activeTab === 'settings' ? '' : 'hidden'}" data-cust-pane="settings">
-      <div class="section-heading"><span>Dimensions &amp; Quiet Zone</span></div>
+      <div class="section-heading"><span>Dimensions, Margin &amp; Transparency</span></div>
 
       <div class="form-row-2">
         <div class="form-group">
           <div class="range-header">
-            <span>Preview Size</span>
+            <span>QR Size</span>
             <span class="range-value" id="qr-size-val">${config.size}px</span>
           </div>
           <input type="range" id="cust-qr-size" class="range-input" min="200" max="600" step="20" value="${config.size}" />
@@ -324,6 +320,17 @@ export function renderCustomizer(container, config, onChange) {
           <option value="Q" ${config.errorCorrectionLevel === 'Q' ? 'selected' : ''}>Q — Quartile (25% recovery)</option>
           <option value="H" ${(config.logoDataUrl || config.errorCorrectionLevel === 'H') ? 'selected' : ''}>H — High (30% recovery)</option>
         </select>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-title">Transparent Background</span>
+          <span class="toggle-desc">Export with alpha channel</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="cust-bg-transparent" ${config.bgTransparent ? 'checked' : ''} />
+          <span class="switch-slider"></span>
+        </label>
       </div>
     </div>
   `;
