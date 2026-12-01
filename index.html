@@ -98,6 +98,7 @@
         <a href="#features">Features</a>
         <a href="#workflow">How It Works</a>
         <a href="./pricing.html">SaaS &amp; Licensing</a>
+        <a href="./blog.html">Blog</a>
         <a href="./about.html">About Us</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -269,6 +270,30 @@
       </div>
     </section>
 
+    <!-- Latest from Our Blog (Live Blogger Sync) -->
+    <section class="landing-section" id="blog">
+      <div class="landing-container">
+        <div class="section-center-head">
+          <span class="badge badge-cyan">Live Insights &amp; Guides</span>
+          <h2>Latest from Our Blog</h2>
+          <p>QR design best practices, SaaS updates, and SEO guides—synced automatically from our Blogger publication.</p>
+        </div>
+
+        <div class="blog-grid" id="home-blog-grid">
+          <div class="blog-skeleton"></div>
+          <div class="blog-skeleton"></div>
+          <div class="blog-skeleton"></div>
+        </div>
+
+        <div style="text-align:center;margin-top:32px;">
+          <a href="./blog.html" class="btn btn-secondary">
+            <i data-lucide="book-open"></i>
+            <span>View All Articles</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="landing-section landing-section-alt" id="faq">
       <div class="landing-container" style="max-width:780px;">
@@ -331,7 +356,7 @@
           <ul class="footer-links">
             <li><a href="./app.html#create">Launch QR Studio</a></li>
             <li><a href="./app.html#templates">QR Templates</a></li>
-            <li><a href="./app.html#dashboard">Workspace Dashboard</a></li>
+            <li><a href="./blog.html">Blog &amp; Guides</a></li>
             <li><a href="./pricing.html">SaaS &amp; Licensing</a></li>
           </ul>
         </div>
@@ -366,7 +391,31 @@
     </div>
   </footer>
 
+  <!-- Blog Article Reader Modal -->
+  <div class="modal-backdrop hidden" id="blog-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
+    <div class="modal-card blog-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="blog-modal-title">Article</h3>
+          <div id="blog-modal-meta" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="icon-btn" id="blog-modal-close" aria-label="Close article">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body blog-article-body" id="blog-modal-body"></div>
+      <div class="modal-footer">
+        <a href="#" id="blog-modal-external" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+          <i data-lucide="external-link"></i>
+          <span>Read on Blogger</span>
+        </a>
+        <a href="./app.html#create" class="btn btn-primary btn-sm">Try QR Studio</a>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
+    import { initHomeBlogSection } from './assets/js/blog.js';
     const SETTINGS_KEY = 'qr_studio_pro_settings_v1';
     const readSettings = () => {
       try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; }
@@ -412,6 +461,7 @@
     });
 
     window.lucide?.createIcons();
+    initHomeBlogSection();
   </script>
 </body>
 </html>

@@ -20,8 +20,9 @@
 2. **Full Source Code & White-Label Acquisition**: Businesses and founders can acquire the complete codebase from Cloudexify to rebrand, host, and monetize as their own SaaS product.
 
 ## Key Pages
-- [Landing Page](/index.html): Product overview, features, workflow, and licensing highlights.
+- [Landing Page](/index.html): Product overview, features, workflow, live blog highlights, and licensing.
 - [QR Studio Workspace](/app.html): Interactive SPA studio (`#dashboard`, `#create`, `#designs`, `#templates`, `#analytics`, `#activity`, `#settings`, `#help`).
+- [Blog & QR Guides](/blog.html): Live articles synced from https://qr-code-cloudexify.blogspot.com/.
 - [SaaS Plans & Source Acquisition](/pricing.html): Detailed comparison of Free/Credit SaaS tiers and White-Label Source Acquisition.
 - [About QR Code Studio Pro & Cloudexify](/about.html): Product mission and Cloudexify company overview.
 - [Privacy Policy](/privacy.html): Client-side privacy guarantees and SaaS data handling.

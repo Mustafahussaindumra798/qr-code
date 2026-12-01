@@ -42,19 +42,33 @@ A complete, client-side QR Code creation, customization, and export web applicat
 
 ```text
 qr-code-studio-pro/
-├── index.html
-├── landing.html
+├── index.html                # Main Landing Page (entry point + live Blogger section)
+├── app.html                  # QR Studio Pro SPA workspace
+├── blog.html                 # Dedicated Blog Hub (search, keyword tags, article reader)
+├── pricing.html              # Cloud SaaS (Free/Credits) & White-Label Acquisition
+├── about.html                # About QR Code Studio Pro & Cloudexify
+├── privacy.html              # Privacy Policy
+├── terms.html                # Terms & Conditions
+├── landing.html              # Legacy redirect to index.html
 ├── favicon.svg
+├── sitemap.xml               # Search engine XML sitemap
+├── robots.txt                # Search & AI crawler directives
+├── llms.txt                  # Structured summary for AI / LLM crawlers
+├── vercel.json               # Vercel caching & headers config
+├── .env.example              # Vercel Environment Variables template
 ├── README.md
+├── api/
+│   └── blog.js               # Vercel Serverless Function fetching live Blogger posts
 └── assets/
     ├── css/
     │   ├── style.css         # Design tokens, dark/light themes, shell, sidebar, topbar
     │   ├── components.css    # Cards, buttons, forms, modals, toasts
     │   ├── dashboard.css     # Studio 3-column grid, dashboard, templates, settings
-    │   ├── landing.css       # Public landing page styles
+    │   ├── landing.css       # Landing, Blog, Pricing, About, Legal pages styles
     │   └── responsive.css    # Desktop, tablet, and mobile breakpoints
     └── js/
         ├── app.js            # Main application controller & studio orchestration
+        ├── blog.js           # Blogger feed client (/api/blog + JSONP fallback) & reader
         ├── router.js         # Hash-based SPA router
         ├── qr-generator.js   # qr-code-styling wrapper & scannability checks
         ├── qr-customizer.js  # Customization panel UI & logo optimization
@@ -137,6 +151,25 @@ Since QR Code Studio Pro is 100% static HTML/CSS/JS, deployment requires no buil
 1. Log in to [Netlify](https://app.netlify.com/) and click **Add new site** → **Deploy manually** (or connect your Git repository).
 2. Drag and drop the project folder (containing `index.html` and `assets/`), or set **Build command** to empty and **Publish directory** to `.` when deploying from Git.
 
-### Deploy to Vercel
-1. Install the Vercel CLI (`npm i -g vercel`) or import your repository at [Vercel](https://vercel.com/new).
-2. Run `vercel` in the project root, or select **Framework Preset: Other** with no build command and output directory `.`.
+### Deploy to Vercel (Recommended — Includes Live Blogger API)
+1. Import your repository at [Vercel](https://vercel.com/new) (or run `vercel` from the project root).
+2. Leave **Framework Preset: Other** and **Build Command** empty (Output Directory `.`). Vercel automatically deploys `/api/blog.js` as a Serverless Function.
+3. In **Vercel Dashboard → Project Settings → Environment Variables**, add:
+
+| Variable | Required | Default / Example | Purpose |
+| :--- | :--- | :--- | :--- |
+| `BLOGGER_URL` | **Yes** | `https://qr-code-cloudexify.blogspot.com` | Your Blogger site URL (no trailing slash). Any post published here appears automatically on `index.html` and `blog.html`. |
+| `BLOGGER_MAX_RESULTS` | Optional | `12` | Number of posts to fetch (`1`–`25`). |
+| `BLOGGER_API_KEY` | Optional | — | Only needed if you prefer Google Blogger Data API v3 over the public JSON feed. |
+| `BLOGGER_BLOG_ID` | Optional | — | Required only when `BLOGGER_API_KEY` is set. |
+
+4. Redeploy once after adding Environment Variables so `/api/blog` picks them up.
+
+### Blogger Live Sync & White-Label Handoff
+- **How it works:** On Vercel, `assets/js/blog.js` fetches `/api/blog` (server-side cached for 5 minutes via `s-maxage=300`). When running locally without Vercel (`python -m http.server`), it automatically falls back to Blogger's public JSONP feed.
+- **SEO & Keywords:** Labels added to your Blogger posts automatically render as keyword tags, power tag filtering on `blog.html`, and inject `BlogPosting` JSON-LD structured data for search engines and AI crawlers.
+- **White-Labeling:** To transfer this project to a client, update `BLOGGER_URL` in Vercel Environment Variables, replace the brand/credit in `index.html`, `pricing.html`, `about.html`, `privacy.html`, and `terms.html`, and update `sitemap.xml` / `llms.txt` with the client's domain.
+
+---
+
+Built & Powered by **Cloudexify** (`https://www.cloudexify.site`).
