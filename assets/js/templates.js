@@ -5,7 +5,7 @@
 
 import { renderQrToElement } from './qr-generator.js';
 import { getQrTypeMeta, validateAndBuildPayload } from './qr-types.js';
-import { escapeHtml, openModal, refreshIcons } from './utils.js';
+import { debounce, escapeHtml, openModal, refreshIcons } from './utils.js';
 
 export const TEMPLATE_CATEGORIES = [
   'All Templates',
@@ -202,11 +202,9 @@ export const QR_TEMPLATES = [
 let activeCategory = 'All Templates';
 let searchQuery = '';
 
-export function renderTemplatesView(container, onUseTemplate) {
-  if (!container) return;
-
+function getFilteredTemplates() {
   const q = searchQuery.trim().toLowerCase();
-  const filtered = QR_TEMPLATES.filter((t) => {
+  return QR_TEMPLATES.filter((t) => {
     const matchCat = activeCategory === 'All Templates' || t.category === activeCategory;
     const matchQuery =
       !q ||
@@ -215,9 +213,118 @@ export function renderTemplatesView(container, onUseTemplate) {
       t.description.toLowerCase().includes(q);
     return matchCat && matchQuery;
   });
+}
 
-  const featured = QR_TEMPLATES[1]; // Company Pitch Deck (Electric Purple-Blue)
+function renderTemplatesResults(container, onUseTemplate) {
+  const resultsEl = container.querySelector('#templates-results-container');
+  const countBadge = container.querySelector('#templates-count-badge');
+  if (!resultsEl) return;
+
+  const filtered = getFilteredTemplates();
   const popularIds = ['tpl-business-vcard', 'tpl-wifi-guest', 'tpl-social-creator'];
+
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} Presets`;
+  }
+
+  resultsEl.innerHTML = filtered.length === 0 ? `
+    <div class="card">
+      <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="search-x"></i></div>
+        <h3 class="empty-title">No matching templates</h3>
+        <p class="empty-desc">Try clearing your search keyword or switching to All Templates.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="tpl-clear-filters-btn">Reset Filters</button>
+      </div>
+    </div>
+  ` : `
+    <div class="templates-grid" id="templates-grid">
+      ${filtered.map((tpl) => `
+        <article class="template-card">
+          <div class="template-thumb" id="tpl-thumb-${tpl.id}">
+            ${popularIds.includes(tpl.id) ? '<span class="tpl-popular-tag">Popular</span>' : ''}
+          </div>
+          <div class="template-card-body">
+            <div class="design-card-top">
+              <h3 class="template-card-title">${escapeHtml(tpl.name)}</h3>
+              <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
+            </div>
+            <p class="template-card-desc">${escapeHtml(tpl.description)}</p>
+            <div class="design-card-actions">
+              <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
+                <i data-lucide="wand-2"></i>
+                <span>Use Template</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preview-template="${tpl.id}" title="Preview template">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('')}
+    </div>
+  `;
+
+  refreshIcons(resultsEl);
+
+  filtered.forEach((tpl) => {
+    const thumb = resultsEl.querySelector(`#tpl-thumb-${tpl.id}`);
+    const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
+    renderQrToElement(thumb, payload, tpl.config, 140);
+  });
+
+  resultsEl.querySelector('#tpl-clear-filters-btn')?.addEventListener('click', () => {
+    activeCategory = 'All Templates';
+    searchQuery = '';
+    renderTemplatesView(container, onUseTemplate);
+  });
+
+  bindTemplateCardActions(resultsEl, onUseTemplate);
+}
+
+function bindTemplateCardActions(scopeEl, onUseTemplate) {
+  scopeEl.querySelectorAll('[data-preview-template]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.previewTemplate);
+      if (!tpl) return;
+      const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
+      openModal({
+        title: tpl.name,
+        bodyHtml: `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div id="modal-tpl-preview" style="padding:16px;background:var(--bg-input);border-radius:12px;border:1px solid var(--border-subtle);"></div>
+            <div style="display:flex;gap:8px;">
+              <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
+              <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(tpl.type).label)}</span>
+            </div>
+            <p style="margin:0;text-align:center;">${escapeHtml(tpl.description)}</p>
+          </div>
+        `,
+        confirmText: 'Use Template',
+        onConfirm: () => {
+          if (typeof onUseTemplate === 'function') onUseTemplate(tpl);
+        },
+      });
+      const previewEl = document.getElementById('modal-tpl-preview');
+      renderQrToElement(previewEl, payload, tpl.config, 200);
+    });
+  });
+
+  scopeEl.querySelectorAll('[data-use-template]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.useTemplate);
+      if (tpl && typeof onUseTemplate === 'function') {
+        onUseTemplate(tpl);
+      }
+    });
+  });
+}
+
+export function renderTemplatesView(container, onUseTemplate) {
+  if (!container) return;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = getFilteredTemplates();
+  const featured = QR_TEMPLATES[1]; // Company Pitch Deck (Electric Purple-Blue)
 
   container.innerHTML = `
     <div class="page-section-header">
@@ -225,11 +332,11 @@ export function renderTemplatesView(container, onUseTemplate) {
         <h2>Explore QR Templates</h2>
         <p>Curated, colorful, and ready-to-customize QR code presets for business, events, and creators.</p>
       </div>
-      <span class="badge badge-purple">${filtered.length} Presets</span>
+      <span class="badge badge-purple" id="templates-count-badge">${filtered.length} Presets</span>
     </div>
 
     ${activeCategory === 'All Templates' && !q ? `
-      <div class="featured-template-banner">
+      <div class="featured-template-banner" id="featured-template-banner">
         <div class="featured-template-info">
           <span class="badge badge-cyan" style="width:fit-content;">Featured Preset &bull; ${escapeHtml(featured.category)}</span>
           <h3>${escapeHtml(featured.name)}</h3>
@@ -265,120 +372,42 @@ export function renderTemplatesView(container, onUseTemplate) {
       </div>
     </div>
 
-    ${filtered.length === 0 ? `
-      <div class="card">
-        <div class="empty-state">
-          <div class="empty-icon"><i data-lucide="search-x"></i></div>
-          <h3 class="empty-title">No matching templates</h3>
-          <p class="empty-desc">Try clearing your search keyword or switching to All Templates.</p>
-          <button type="button" class="btn btn-secondary btn-sm" id="tpl-clear-filters-btn">Reset Filters</button>
-        </div>
-      </div>
-    ` : `
-      <div class="templates-grid" id="templates-grid">
-        ${filtered.map((tpl) => `
-          <article class="template-card">
-            <div class="template-thumb" id="tpl-thumb-${tpl.id}">
-              ${popularIds.includes(tpl.id) ? '<span class="tpl-popular-tag">Popular</span>' : ''}
-            </div>
-            <div class="template-card-body">
-              <div class="design-card-top">
-                <h3 class="template-card-title">${escapeHtml(tpl.name)}</h3>
-                <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
-              </div>
-              <p class="template-card-desc">${escapeHtml(tpl.description)}</p>
-              <div class="design-card-actions">
-                <button type="button" class="btn btn-secondary btn-sm template-use-btn" data-use-template="${tpl.id}">
-                  <i data-lucide="wand-2"></i>
-                  <span>Use Template</span>
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-preview-template="${tpl.id}" title="Preview template">
-                  <i data-lucide="eye"></i>
-                </button>
-              </div>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `}
+    <div id="templates-results-container"></div>
   `;
 
   refreshIcons(container);
 
+  const featuredBanner = container.querySelector('#featured-template-banner');
   const featuredThumb = container.querySelector('#featured-tpl-thumb');
-  if (featuredThumb) {
+  if (featuredBanner && featuredThumb) {
     const { payload } = validateAndBuildPayload(featured.type, featured.fields);
     renderQrToElement(featuredThumb, payload, featured.config, 148);
+    bindTemplateCardActions(featuredBanner, onUseTemplate);
   }
 
-  // Render real QR previews for each template
-  filtered.forEach((tpl) => {
-    const thumb = container.querySelector(`#tpl-thumb-${tpl.id}`);
-    const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
-    renderQrToElement(thumb, payload, tpl.config, 140);
-  });
+  renderTemplatesResults(container, onUseTemplate);
 
-  // Search input
-  const searchEl = container.querySelector('#tpl-search-input');
-  searchEl?.addEventListener('input', (e) => {
+  const debouncedSearch = debounce(() => {
+    const showBanner = activeCategory === 'All Templates' && !searchQuery.trim();
+    if (featuredBanner) featuredBanner.classList.toggle('hidden', !showBanner);
+    renderTemplatesResults(container, onUseTemplate);
+  }, 140);
+
+  container.querySelector('#tpl-search-input')?.addEventListener('input', (e) => {
     searchQuery = e.target.value;
-    renderTemplatesView(container, onUseTemplate);
-    const nextInput = container.querySelector('#tpl-search-input');
-    if (nextInput) {
-      nextInput.focus();
-      nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
-    }
+    debouncedSearch();
   });
 
-  container.querySelector('#tpl-clear-filters-btn')?.addEventListener('click', () => {
-    activeCategory = 'All Templates';
-    searchQuery = '';
-    renderTemplatesView(container, onUseTemplate);
-  });
-
-  // Category filter clicks
   container.querySelectorAll('[data-tpl-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.tplCat;
-      renderTemplatesView(container, onUseTemplate);
-    });
-  });
-
-  // Preview Template modal
-  container.querySelectorAll('[data-preview-template]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.previewTemplate);
-      if (!tpl) return;
-      const { payload } = validateAndBuildPayload(tpl.type, tpl.fields);
-      openModal({
-        title: tpl.name,
-        bodyHtml: `
-          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-            <div id="modal-tpl-preview" style="padding:16px;background:var(--bg-input);border-radius:12px;border:1px solid var(--border-subtle);"></div>
-            <div style="display:flex;gap:8px;">
-              <span class="badge badge-purple">${escapeHtml(tpl.category)}</span>
-              <span class="badge badge-cyan">${escapeHtml(getQrTypeMeta(tpl.type).label)}</span>
-            </div>
-            <p style="margin:0;text-align:center;">${escapeHtml(tpl.description)}</p>
-          </div>
-        `,
-        confirmText: 'Use Template',
-        onConfirm: () => {
-          if (typeof onUseTemplate === 'function') onUseTemplate(tpl);
-        },
+      container.querySelectorAll('[data-tpl-cat]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tplCat === activeCategory);
       });
-      const previewEl = document.getElementById('modal-tpl-preview');
-      renderQrToElement(previewEl, payload, tpl.config, 200);
-    });
-  });
-
-  // Use Template clicks
-  container.querySelectorAll('[data-use-template]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tpl = QR_TEMPLATES.find((t) => t.id === btn.dataset.useTemplate);
-      if (tpl && typeof onUseTemplate === 'function') {
-        onUseTemplate(tpl);
+      if (featuredBanner) {
+        featuredBanner.classList.toggle('hidden', activeCategory !== 'All Templates' || Boolean(searchQuery.trim()));
       }
+      renderTemplatesResults(container, onUseTemplate);
     });
   });
 }

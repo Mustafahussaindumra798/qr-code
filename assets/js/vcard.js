@@ -12,11 +12,19 @@ function escapeVCardValue(val = '') {
 }
 
 export function buildVCardPayload(fields = {}) {
-  const firstName = (fields.firstName || '').trim();
-  const lastName = (fields.lastName || '').trim();
-  const fullName =
-    (fields.fullName || '').trim() ||
-    [firstName, lastName].filter(Boolean).join(' ').trim();
+  let firstName = (fields.firstName || '').trim();
+  let lastName = (fields.lastName || '').trim();
+  const explicitFull = (fields.fullName || '').trim();
+  const combined = [firstName, lastName].filter(Boolean).join(' ').trim();
+
+  // If user edited Full Name without updating First/Last, derive N: from Full Name
+  if (explicitFull && explicitFull !== combined && (!combined || fields._fullNamePrimary)) {
+    const parts = explicitFull.split(/\s+/);
+    firstName = parts[0] || '';
+    lastName = parts.slice(1).join(' ');
+  }
+
+  const fullName = explicitFull || combined;
 
   const lines = [
     'BEGIN:VCARD',
