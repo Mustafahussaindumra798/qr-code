@@ -44,7 +44,8 @@ A complete, client-side QR Code creation, customization, and export web applicat
 qr-code-studio-pro/
 ├── index.html                # Main Landing Page (entry point + live Blogger section)
 ├── app.html                  # QR Studio Pro SPA workspace
-├── blog.html                 # Dedicated Blog Hub (search, keyword tags, article reader)
+├── blog.html                 # Dedicated Blog Hub (search, keyword tags, view counts)
+├── article.html              # Full-page Article Reader (/api/blog?id=... + live views)
 ├── pricing.html              # Cloud SaaS (Free/Credits) & White-Label Acquisition
 ├── about.html                # About QR Code Studio Pro & Cloudexify
 ├── privacy.html              # Privacy Policy
@@ -58,7 +59,8 @@ qr-code-studio-pro/
 ├── .env.example              # Vercel Environment Variables template
 ├── README.md
 ├── api/
-│   └── blog.js               # Vercel Serverless Function fetching live Blogger posts
+│   ├── blog.js               # Vercel Serverless Function fetching live Blogger posts
+│   └── views.js              # Vercel Serverless Function for real-time article view counts
 └── assets/
     ├── css/
     │   ├── style.css         # Design tokens, dark/light themes, shell, sidebar, topbar
@@ -162,6 +164,8 @@ Since QR Code Studio Pro is 100% static HTML/CSS/JS, deployment requires no buil
 | `BLOGGER_MAX_RESULTS` | Optional | `12` | Number of posts to fetch (`1`–`25`). |
 | `BLOGGER_API_KEY` | Optional | — | Only needed if you prefer Google Blogger Data API v3 over the public JSON feed. |
 | `BLOGGER_BLOG_ID` | Optional | — | Required only when `BLOGGER_API_KEY` is set. |
+| `KV_REST_API_URL` | Optional | — | Vercel KV / Upstash Redis REST URL for persistent real-time article view counts (`/api/views`). |
+| `KV_REST_API_TOKEN` | Optional | — | Vercel KV / Upstash Redis REST Token for `/api/views`. |
 
 4. Redeploy once after adding Environment Variables so `/api/blog` picks them up.
 
