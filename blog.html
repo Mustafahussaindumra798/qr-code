@@ -58,10 +58,10 @@
   <main>
     <section class="page-hero">
       <div class="landing-container">
-        <span class="badge badge-cyan">Live Blogger Sync</span>
+        <span class="badge badge-cyan">Insights &amp; Tutorials</span>
         <h1>QR Studio Blog &amp; Resources</h1>
         <p>
-          Every post published on <a href="https://qr-code-cloudexify.blogspot.com/" target="_blank" rel="noopener" style="color:var(--accent-primary);text-decoration:underline;">qr-code-cloudexify.blogspot.com</a> syncs here automatically with keyword filtering and full-article reading.
+          Explore step-by-step QR design tutorials, scannability best practices, and product updates with keyword filtering and full-article reading.
         </p>
       </div>
     </section>
@@ -134,29 +134,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Blog Article Reader Modal -->
-  <div class="modal-backdrop hidden" id="blog-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
-    <div class="modal-card blog-modal-card">
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title" id="blog-modal-title">Article</h3>
-          <div id="blog-modal-meta" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
-        </div>
-        <button type="button" class="icon-btn" id="blog-modal-close" aria-label="Close article">
-          <i data-lucide="x"></i>
-        </button>
-      </div>
-      <div class="modal-body blog-article-body" id="blog-modal-body"></div>
-      <div class="modal-footer">
-        <a href="#" id="blog-modal-external" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
-          <i data-lucide="external-link"></i>
-          <span>Read on Blogger</span>
-        </a>
-        <a href="./app.html#create" class="btn btn-primary btn-sm">Try QR Studio</a>
-      </div>
-    </div>
-  </div>
 
   <script type="module">
     import { initBlogPage } from './assets/js/blog.js';
